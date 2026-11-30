@@ -44,11 +44,18 @@
   hardware.wirelessRegulatoryDatabase = true;
   boot.extraModprobeConfig = "options cfg80211 ieee80211_regdom=US";
 
-  # No 6 GHz. Measured on 2026-11-23: iwd kept roaming from the 5 GHz BSS to the
-  # same AP's 6 GHz one (it ranks higher), where rx fell to 6 Mbit/s and pings got
-  # no replies for ~7 s (5 s on 6 GHz, then ~3 s disconnected), then back to 5 GHz, over and over. 0.0 disables the band.
-  # Remove this line to try 6 GHz again (e.g. after a kernel update for rtw89).
-  networking.wireless.iwd.settings.Rank.BandModifier6GHz = 0.0;
+  # 6 GHz is allowed again (2026-11-30). On 2026-11-23 it was disabled with
+  #   networking.wireless.iwd.settings.Rank.BandModifier6GHz = 0.0;
+  # because iwd kept roaming from the 5 GHz BSS to the same AP's 6 GHz one (it
+  # ranks higher), where rx fell to 6 Mbit/s and pings got no replies for ~7 s
+  # (5 s on 6 GHz, then ~3 s disconnected), then back to 5 GHz, over and over.
+  # But on 2026-11-30, with 6 GHz off, eduroam's only 5 GHz BSS in range
+  # (68:28:cf:c0:64:d2, ch 161, -84 dBm) answered ARP/DHCP but routed nothing
+  # past the gateway, while a phone on that AP's 6 GHz BSS (68:28:cf:c0:64:f0,
+  # 6455 MHz) had working internet. Allowing 6 GHz did not fix that (iwd then
+  # chose a 2.4 GHz BSS with the same symptom; the block was per-device on
+  # UNC's side), but there's no longer a reason to keep the band off. If the
+  # 6 GHz flapping comes back, restore the line above.
 
   # Do not change
   system.stateVersion = "26.05";
