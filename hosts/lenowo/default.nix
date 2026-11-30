@@ -19,8 +19,8 @@
   networking.networkmanager = {
     enable = true;
     wifi.backend = "iwd";   # instead of wpa_supplicant
-    # Wi-Fi power save stays on globally; only eduroam turns it off (eduroam-iwd
-    # in modules/system/eduroam.nix sets that on the profile).
+    # Wi-Fi power save stays on globally; only eduroam turns it off (dispatcher
+    # script in modules/system/eduroam.nix).
     # VPN: Cisco AnyConnect and compatible servers (Plasma's network applet gets
     # an "OpenConnect" option when adding a VPN connection)
     plugins = [ pkgs.networkmanager-openconnect ];
