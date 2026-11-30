@@ -83,6 +83,14 @@ let
         802-1x.ca-cert "$dir/ca.pem" \
         802-1x.domain-suffix-match net.unc.edu
 
+      # 3. No Wi-Fi power save on eduroam (2 = disable). With it on (2026-11-30),
+      #    rtw89 received on one chain at a time (station dump showed the other at
+      #    -110 dBm, and which chain swapped between bands), and the link stalled
+      #    or roamed away until a reconnect. Only this profile, to spare battery
+      #    elsewhere. Without rerunning this script:
+      #      nmcli connection modify <profile> 802-11-wireless.powersave 2
+      nmcli connection modify "$conn" 802-11-wireless.powersave 2
+
       # As root, "up" can fail with "Secrets were required, but not provided"
       # (no secret agent); the profile is saved either way, so don't stop here.
       nmcli connection up "$conn" || echo "nmcli up failed: connect from the network applet, or: iwctl station <dev> connect eduroam" >&2
