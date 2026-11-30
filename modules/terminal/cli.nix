@@ -12,7 +12,7 @@
     mount-zip archivemount   # vifm mounts zips and tarballs with these
 
     # Search and files
-    ripgrep fd fclones   # fzf comes from Home Manager
+    ripgrep fd tree fclones   # fzf comes from Home Manager
 
     # Media and documents
     ffmpeg-full imagemagick oxipng jpegoptim tesseract img2pdf
