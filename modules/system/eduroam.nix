@@ -83,14 +83,6 @@ let
         802-1x.ca-cert "$dir/ca.pem" \
         802-1x.domain-suffix-match net.unc.edu
 
-      # 3. No Wi-Fi power save on eduroam (2 = disable). With it on (2026-11-30),
-      #    rtw89 received on one chain at a time (station dump showed the other at
-      #    -110 dBm, and which chain swapped between bands), and the link stalled
-      #    or roamed away until a reconnect. Only this profile, to spare battery
-      #    elsewhere. Without rerunning this script:
-      #      nmcli connection modify <profile> 802-11-wireless.powersave 2
-      nmcli connection modify "$conn" 802-11-wireless.powersave 2
-
       # As root, "up" can fail with "Secrets were required, but not provided"
       # (no secret agent); the profile is saved either way, so don't stop here.
       nmcli connection up "$conn" || echo "nmcli up failed: connect from the network applet, or: iwctl station <dev> connect eduroam" >&2
@@ -98,8 +90,29 @@ let
       sed 's/^\(EAP-TLS-ClientKeyPassphrase=\).*/\1[hidden]/' /var/lib/iwd/eduroam.8021x
     '';
   };
+
+  # No Wi-Fi power save while on eduroam. With it on (2026-11-30), rtw89
+  # received on one chain at a time (station dump showed the other at -110 dBm,
+  # and which chain swapped between bands), and the link stalled or roamed away
+  # until a reconnect. Only on eduroam, to spare battery elsewhere.
+  # The profile setting (802-11-wireless.powersave 2) does nothing here: NM
+  # applies it only with the wpa_supplicant backend, not with iwd. So this
+  # dispatcher script sets it on the interface. It matches the SSID, not the
+  # profile name, which changes with each enrollment.
+  # Check with: iw dev wlp130s0 get power_save
+  # It runs when NM brings the connection up, not on iwd's roams between APs.
+  powersaveOff = pkgs.writeShellScript "eduroam-powersave-off" ''
+    case "$2" in up|dhcp4-change) ;; *) exit 0 ;; esac
+    ${pkgs.iw}/bin/iw dev "$1" link 2>/dev/null | ${pkgs.gnugrep}/bin/grep -qx $'\tSSID: eduroam' || exit 0
+    ${pkgs.iw}/bin/iw dev "$1" set power_save off \
+      && ${pkgs.util-linux}/bin/logger -t eduroam-powersave "power save off on $1"
+  '';
 in {
   environment.systemPackages = [ eduroam-iwd ];
+
+  networking.networkmanager.dispatcherScripts = [
+    { type = "basic"; source = powersaveOff; }
+  ];
 
   # iwd loads the client key through the kernel keyring, which needs the PKCS#8
   # parser. This kernel builds it as a module that nothing loads by itself;
