@@ -38,6 +38,7 @@
     libx11 libxcb libxcb-cursor libxcb-image libxcb-keysyms libxcb-render-util libxcb-wm
     expat brotli krb5 nss nspr alsa-lib libpulseaudio pcsclite libdrm libgbm
     libxext libxfixes libxrandr libxtst libxkbfile libxdamage libxcomposite libxcb-util
+    libsm libice libxrender libxcursor
   ];
 
   # Lets scripts find programs at fixed paths such as /usr/bin/openssl or /bin/bash.
