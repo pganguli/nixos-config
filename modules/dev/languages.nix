@@ -28,6 +28,11 @@ in {
   environment.variables.NRFX = "${inputs.nrfx}";
   environment.variables.CMSIS = "${inputs.cmsis}";
 
+  # Zephyr builds with the Arm GNU toolchain above instead of the Zephyr SDK
+  # (the SDK's prebuilt binaries are not packaged for NixOS)
+  environment.variables.ZEPHYR_TOOLCHAIN_VARIANT = "gnuarmemb";
+  environment.variables.GNUARMEMB_TOOLCHAIN_PATH = "${pkgs.gcc-arm-embedded}";
+
   environment.systemPackages = with pkgs; [
     # C and C++
     (lib.hiPrio gcc) clang   # gcc owns the "cc" command
@@ -45,6 +50,14 @@ in {
     (python3.withPackages (ps: with ps; [
       dbus-python   # "import dbus"
       pygobject3    # "from gi.repository import GLib" (main loop for D-Bus signals)
+
+      # Zephyr: west and the build's Python deps (zephyr/scripts/requirements-base.txt).
+      # west must live in this env, not as python3Packages.west: Zephyr's CMake runs
+      # its scripts with west's interpreter (WEST_PYTHON), which needs these modules.
+      west
+      pyelftools pyyaml pykwalify jsonschema packaging anytree tabulate intelhex
+      canopen patool psutil pylink-square pyserial requests semver tqdm
+      colorama ply
     ]))
     uv ruff ty pipx
 
@@ -61,7 +74,8 @@ in {
       "nrfutil-nrf5sdk-tools"
       "nrfutil-trace"
     ])
-    python3Packages.west
+    # Zephyr host tools (west itself is in the Python env above)
+    ninja dtc gperf
 
     # Debug probes: OpenOCD, and SEGGER J-Link (JLinkExe, JLinkGDBServer, ...;
     # the license is accepted in modules/system/nix.nix)
