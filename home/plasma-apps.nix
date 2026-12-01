@@ -114,6 +114,11 @@ in {
 
     kwalletrc.Wallet."First Use" = false;
 
+    # No Baloo file indexing. Baloo itself cannot be removed: nixpkgs' plasma6
+    # module lists it as required, and Dolphin, KRunner and plasma-workspace
+    # link against it. With this off, baloo_file does not start at login.
+    baloofilerc."Basic Settings"."Indexing-Enabled" = false;
+
     discoverrc.Software.UseOfflineUpdates = true;
 
     # "Right-click > Compress / Extract / ..." entries
