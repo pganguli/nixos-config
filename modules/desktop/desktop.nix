@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ lib, pkgs, ... }: {
   # Plasma and login screen
   services.xserver.enable = true;
   services.displayManager.sddm.enable = true;
@@ -37,6 +37,19 @@
       });
     })
   ];
+
+  # Turn off the DrKonqi crash handler and its notifications (the IBus Wayland
+  # panel crashes often, and KWin restarts it). DrKonqi is a required Plasma
+  # package, so mask its units instead. systemd-coredump still records crashes
+  # ("coredumpctl list").
+  systemd.units."drkonqi-coredump-processor@.service".enable = lib.mkForce false;
+  systemd.user.units = {
+    "drkonqi-coredump-launcher.socket".enable = false;
+    "drkonqi-coredump-pickup.service".enable = false;
+    "drkonqi-sentry-postman.path".enable = false;
+    "drkonqi-sentry-postman.timer".enable = false;
+    "drkonqi-sentry-postman.service".enable = false;
+  };
 
   # Font rendering (the settings from Plasma's Fonts page, which wrote
   # ~/.config/fontconfig/fonts.conf)
