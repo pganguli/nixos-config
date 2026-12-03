@@ -34,6 +34,7 @@
   environment.systemPackages = with pkgs; [
     feh
     inkscape dia veusz xournalpp
+    gimp pinta
     qbittorrent guvcview gparted
     signal-desktop
     vesktop   # Discord client
