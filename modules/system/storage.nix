@@ -22,5 +22,6 @@
   # Tools
   environment.systemPackages = with pkgs; [
     compsize   # shows btrfs compression ratio
+    caligula   # flashes disk images to drives (like Etcher)
   ];
 }
