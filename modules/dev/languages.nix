@@ -38,7 +38,7 @@ in {
     (lib.hiPrio gcc) clang   # gcc owns the "cc" command
     lld llvm                 # lld, llvm-objcopy, llvm-size (bare-metal clang builds)
     gcc-arm-embedded         # arm-none-eabi-gcc (make TOOLCHAIN=gcc)
-    gnumake cmake gdb valgrind
+    gnumake cmake gdb valgrind cppcheck
 
     # CUDA: nvcc, cudart and headers only (the full cudatoolkit is several GB).
     # Prebuilt PyTorch wheels bring their own CUDA libraries. For a build that
