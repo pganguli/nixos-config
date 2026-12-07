@@ -41,9 +41,9 @@
     spotify
     texliveFull
     texlab          # LaTeX language server
-    libreoffice-qt6-fresh
+    libreoffice-qt
     # Chromium (not Google Chrome, not ungoogled). Native Wayland when available.
     (chromium.override { commandLineArgs = [ "--ozone-platform-hint=auto" ]; })
-    zotero   # reference manager
+    zotero   # reference manager (its insecure Firefox ESR is permitted in modules/system/nix.nix)
   ];
 }
