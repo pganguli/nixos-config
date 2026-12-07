@@ -54,10 +54,46 @@ let
         --prefix LD_LIBRARY_PATH : ${pkgs.mspds-bin}/lib:${lib.makeLibraryPath [ pkgs.libusb1 pkgs.hidapi ]}
     '';
   };
+
+  # Records EnergyTrace (current, voltage, energy) from a LaunchPad's eZ-FET via libmsp430.
+  # Use:  energytrace <seconds> > trace.log   (columns: t[s] I[A] V[V] E[J]; "#" lines are debug)
+  energytrace-util = pkgs.stdenv.mkDerivation {
+    pname = "energytrace-util";
+    version = "0-unstable-2018-08-31";
+    src = pkgs.fetchFromGitHub {
+      owner = "carrotIndustries";
+      repo = "energytrace-util";
+      rev = "d22c86b45e70f9bbc905e7b1fc52a4576e3f61a5";
+      hash = "sha256-507YJxSkJwuTGc8IjgtOH2hPNB+/b5xiezisfTSAZRc=";
+    };
+    buildInputs = [ pkgs.mspds-bin ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    buildPhase = ''
+      runHook preBuild
+      $CC -O2 -o energytrace energytrace.c -lmsp430
+      runHook postBuild
+    '';
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 energytrace $out/bin/energytrace
+      # libmsp430.so dlopens libusb/hidapi at run time, as with mspdebug above
+      wrapProgram $out/bin/energytrace \
+        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ pkgs.libusb1 pkgs.hidapi ]}
+      runHook postInstall
+    '';
+    meta = {
+      description = "Read MSP430 LaunchPad EnergyTrace measurements without CCS";
+      homepage = "https://github.com/carrotIndustries/energytrace-util";
+      license = lib.licenses.gpl3Only;
+      mainProgram = "energytrace";
+      platforms = [ "x86_64-linux" ];
+    };
+  };
 in {
   environment.systemPackages = [
     msp430-gcc
     mspdebug
+    energytrace-util
   ];
   # Debug probes (LaunchPad eZ-FET, MSP-FET) for the logged-in user, without root.
   # A 70-*.rules file in a package, not services.udev.extraRules (99-local.rules):
