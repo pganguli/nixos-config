@@ -341,7 +341,7 @@
   programs.mpv = {
     enable = true;
     config = {
-      hwdec = "yes";
+      hwdec = "vaapi";
       save-position-on-quit = "yes";
     };
   };
