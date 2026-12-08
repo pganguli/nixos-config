@@ -56,6 +56,9 @@
         "browser.gesture.swipe.right" = "";
         "widget.disable-swipe-tracker" = true;
 
+        # CTRL + scroll zooms without reflowing
+        "mousewheel.with_control.action" = 5;
+
         # No password, address or card saving, and no breach alerts
         "signon.rememberSignons" = false;
         "signon.firefoxRelay.feature" = "disabled";
