@@ -107,6 +107,10 @@ in {
         url = "https://download.uppaal.org/uppaal-5.1/uppaal-5.1.0/uppaal-5.1.0-beta6-linux64.zip";
         hash = "sha256-v+ENLv6WniH2rY09y27XzneThjMYJ9gck2Kwa+M0j9A=";
       };
+      # The package only wraps the GUI; expose the command-line verifier too.
+      postInstall = (old.postInstall or "") + ''
+        ln -s $out/lib/uppaal/bin/verifyta $out/bin/verifyta
+      '';
     }))
 
     # Static site generator
