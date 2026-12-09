@@ -2,6 +2,12 @@
 { pkgs, ... }: {
   # NVIDIA RTX 50-series: PRIME offload. Intel draws the desktop.
   # The NVIDIA GPU turns off when no program uses it.
+  #
+  # The two USB-C ports are wired to different GPUs:
+  #   - Thunderbolt 4 port -> Intel iGPU (card1). Plug external monitors/docks here.
+  #   - Plain USB-C port   -> NVIDIA dGPU (card0). Monitors here keep the dGPU awake.
+  # If monitors move off the NVIDIA port, KWin may leave its outputs enabled,
+  # which keeps the dGPU awake until the next login.
   hardware.graphics.enable = true;
   # VA-API hardware video decode on the Intel iGPU (Firefox, mpv)
   hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
