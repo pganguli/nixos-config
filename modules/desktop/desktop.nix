@@ -22,6 +22,9 @@
     plasma-keyboard
     konsole
   ];
+  # Plasma turns on KDE PIM (KMail, Kontact, Merkuro and Akonadi); Thunderbird
+  # is the mail client here.
+  programs.kde-pim.enable = false;
 
   # ksystemstats' GPU plugin runs "nvidia-smi dmon" forever, which keeps the
   # NVIDIA GPU out of runtime suspend (~5-10 W). Remove the plugin; the
