@@ -5,6 +5,9 @@
   # location) on its own, which replaces the link. Overwrite it on every
   # switch and do not back it up, or Home Manager fails on the old .bak.
   xdg.dataFile."applications/mimeapps.list".force = true;
+  # Claude Code does the same to ~/.config/mimeapps.list when it registers its
+  # claude-cli:// handler (declared below so it survives the overwrite).
+  xdg.configFile."mimeapps.list".force = true;
 
   xdg.mimeApps = {
     enable = true;
@@ -13,6 +16,8 @@
       "x-scheme-handler/mw-matlab" = [ "mw-matlab.desktop" ];
       "x-scheme-handler/mw-matlabconnector" = [ "mw-matlabconnector.desktop" ];
       "x-scheme-handler/mw-simulink" = [ "mw-simulink.desktop" ];
+      # Claude Code's link handler (its .desktop file is in ~/.local/share/applications)
+      "x-scheme-handler/claude-cli" = [ "claude-code-url-handler.desktop" ];
 
       # Web: Firefox is the default browser (links from other programs open there)
       "x-scheme-handler/http" = [ "firefox.desktop" ];
