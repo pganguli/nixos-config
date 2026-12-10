@@ -26,6 +26,14 @@
     plugins = [ pkgs.networkmanager-openconnect ];
   };
 
+  # The Thunderbolt dock's Ethernet port (Realtek USB LAN, r8152) shares this
+  # laptop's connection with the Odroid XU4: NetworkManager profile "xu4-share",
+  # ipv4.method shared (10.42.0.1/24, DHCP and DNS from NM's dnsmasq, NAT).
+  # Trusted so the firewall lets the XU4's DHCP and DNS requests in. The name
+  # encodes the USB port path: plugging the dock into another port renames it
+  # (check with `nmcli dev`).
+  networking.firewall.trustedInterfaces = [ "enp6s0u1u4u3" ];
+
   # The VPN profile's "CSD trojan binary" field defaults to
   # /usr/libexec/openconnect/csd-post.sh, which NixOS doesn't have. The scripts
   # live in the store at a path that changes with every openconnect update, so

@@ -4,3 +4,12 @@ Host dynalink
   PreferredAuthentications=publickey
   IdentityFile=~/.ssh/ssh_ed25519
   Compression=no
+
+# Odroid XU4, cabled to the Thunderbolt dock's Ethernet port; the laptop shares its
+# connection to it (NM profile "xu4-share", 10.42.0.0/24 from NM's dnsmasq)
+Host xu4
+  HostName=10.42.0.183
+  User=root
+  PreferredAuthentications=publickey
+  IdentityFile=~/.ssh/ssh_ed25519
+  Compression=no
