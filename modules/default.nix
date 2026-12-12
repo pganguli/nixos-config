@@ -25,6 +25,7 @@
 
     # Development
     ./dev/languages.nix    # compilers, language servers, CUDA, Arduino, Nordic
+    ./dev/android.nix      # Android SDK, NDK, emulator, Gradle, Kotlin
     ./dev/matlab.nix
     ./dev/msp430.nix
     ./dev/lab-instruments.nix

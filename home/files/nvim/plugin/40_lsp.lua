@@ -20,6 +20,7 @@ local servers = {
   taplo         = 'taplo',
   marksman      = 'marksman',
   zls           = 'zls',
+  kotlin_language_server = 'kotlin-language-server',
 }
 
 -- Format the file when you save it. Helix does this by default.

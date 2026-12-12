@@ -84,9 +84,7 @@ in {
     # Serial console (/dev/ttyUSB*, /dev/ttyACM*; you are in the "dialout" group)
     picocom
 
-    # Android: adb and fastboot (the package ships the udev rules for device access)
-    android-tools
-    scrcpy   # mirror and control an Android phone over adb
+    # Android: SDK, adb, emulator, Gradle and Kotlin are in ./android.nix
 
     # Arduino
     arduino-cli arduino-language-server
