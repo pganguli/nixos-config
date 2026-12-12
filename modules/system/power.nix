@@ -1,6 +1,6 @@
-{ pkgs, ... }: {
+{ config, pkgs, username, ... }: {
   # Power diagnostics (run with sudo)
-  environment.systemPackages = [ pkgs.powertop pkgs.linuxPackages.turbostat ];
+  environment.systemPackages = [ pkgs.powertop config.boot.kernelPackages.turbostat ];
 
   # Settings that powertop's Tunables tab reports as "Bad"
   boot.kernel.sysctl = {
@@ -27,9 +27,9 @@
     wantedBy = [ "sleep.target" ];
     serviceConfig.Type = "oneshot";
     script = ''
-      uid=$(${pkgs.coreutils}/bin/id -u pganguli)
+      uid=$(${pkgs.coreutils}/bin/id -u ${username})
       if [ -S "/run/user/$uid/pipewire-0" ]; then
-        ${pkgs.util-linux}/bin/runuser -u pganguli -- \
+        ${pkgs.util-linux}/bin/runuser -u ${username} -- \
           env XDG_RUNTIME_DIR="/run/user/$uid" \
           ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ 1
       fi
@@ -46,14 +46,14 @@
     wantedBy = [ "hibernate.target" "suspend-then-hibernate.target" "hybrid-sleep.target" ];
     serviceConfig.Type = "oneshot";
     script = ''
-      uid=$(${pkgs.coreutils}/bin/id -u pganguli)
+      uid=$(${pkgs.coreutils}/bin/id -u ${username})
       [ -S "/run/user/$uid/pipewire-0" ] || exit 0
       # Wait (up to 20 s) for the Bluetooth adapter to power back on
       for _ in $(${pkgs.coreutils}/bin/seq 20); do
         ${pkgs.bluez}/bin/bluetoothctl show | ${pkgs.gnugrep}/bin/grep -q "Powered: yes" && break
         ${pkgs.coreutils}/bin/sleep 1
       done
-      ${pkgs.systemd}/bin/systemctl --user -M pganguli@ restart wireplumber.service
+      ${pkgs.systemd}/bin/systemctl --user -M ${username}@ restart wireplumber.service
     '';
   };
 

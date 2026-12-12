@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }: {
+{ lib, pkgs, username, ... }: {
   # ---------- SSH client agent ----------
   # One ssh-agent per login (systemd user service, socket $XDG_RUNTIME_DIR/ssh-agent).
   # Plasma sets ksshaskpass as the password dialog; it can keep the passphrase in KWallet.
@@ -22,7 +22,7 @@
       PasswordAuthentication = false;        # keys only
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
-      AllowUsers = [ "pganguli" ];
+      AllowUsers = [ username ];
     };
   };
   systemd.services.sshd.wantedBy = lib.mkForce [ ];

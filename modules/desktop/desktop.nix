@@ -30,8 +30,8 @@
   # NVIDIA GPU out of runtime suspend (~5-10 W). Remove the plugin; the
   # System Monitor then has no NVIDIA/GPU sensors.
   nixpkgs.overlays = [
-    (final: prev: {
-      kdePackages = prev.kdePackages.overrideScope (kfinal: kprev: {
+    (_final: prev: {
+      kdePackages = prev.kdePackages.overrideScope (_kfinal: kprev: {
         ksystemstats = kprev.ksystemstats.overrideAttrs (old: {
           postInstall = (old.postInstall or "") + ''
             rm $out/lib/qt-6/plugins/ksystemstats/ksystemstats_plugin_gpu.so

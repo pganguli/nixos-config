@@ -32,6 +32,10 @@
   # Thunderbolt/USB4: approve new devices (docks, drives) from Plasma
   services.hardware.bolt.enable = true;
 
+  # Firmware updates from LVFS (fwupdmgr, or Discover's "Firmware" page).
+  # Plasma turns it on by default; stated here so it doesn't depend on that.
+  services.fwupd.enable = true;
+
   # Lenovo conservation mode: stop charging at about 80%
   systemd.tmpfiles.rules = [
     "w /sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode - - - - 1"

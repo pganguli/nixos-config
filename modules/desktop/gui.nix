@@ -43,8 +43,7 @@
     signal-desktop
     vesktop   # Discord client
     spotify
-    texliveFull
-    texlab          # LaTeX language server
+    texliveFull     # its language server, texlab, is in modules/dev/languages.nix
     libreoffice-qt
     # Chromium (not Google Chrome, not ungoogled). Native Wayland when available.
     (chromium.override { commandLineArgs = [ "--ozone-platform-hint=auto" ]; })

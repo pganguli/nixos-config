@@ -3,6 +3,7 @@
   imports = [
     # Base system
     ./system/nix.nix
+    ./system/compat.nix    # nix-ld and envfs: running non-NixOS binaries and scripts
     ./system/users.nix
     ./system/locale.nix
     ./system/security.nix
