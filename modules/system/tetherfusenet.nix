@@ -32,11 +32,15 @@ let
   usbConn = "Tether";
   wifiPhoneFallback = "192.168.49.1";   # Android's Wi-Fi Direct group-owner address
 
-  # No IPv6 on tun0 once tun2proxy has made it (stops IPv6-ICMP log noise)
-  tun0NoIpv6 = pkgs.writeShellScript "tun0-no-ipv6" ''
+  # Once tun2proxy has made tun0: no IPv6 on it (stops IPv6-ICMP log noise), and
+  # IPv4 forwarding on, so replies to NATed devices behind NM "shared" profiles
+  # (the Pi on usbpi, see wired.nix) get forwarded back to them. NM turns
+  # forwarding on only for interfaces it manages, and tun0 isn't one.
+  tun0NoIpv6 = pkgs.writeShellScript "tun0-setup" ''
     for _ in $(seq 20); do
       if [ -e /proc/sys/net/ipv6/conf/tun0 ]; then
         ${pkgs.procps}/bin/sysctl -qw net.ipv6.conf.tun0.disable_ipv6=1
+        ${pkgs.procps}/bin/sysctl -qw net.ipv4.conf.tun0.forwarding=1
         exit 0
       fi
       sleep 0.5
@@ -168,8 +172,9 @@ in
     { type = "basic"; source = dispatch; }
   ];
 
-  # Phone USB tether: DHCP from the phone, but no default route or IPv6 through
-  # it (traffic goes via tun0 instead)
+  # Phone USB tether: DHCP from the phone, but no default route, IPv6 or DNS
+  # server from it (traffic and DNS-over-TLS go via tun0 instead), like the
+  # Wi-Fi Direct profile
   networking.networkmanager.ensureProfiles.profiles.${usbConn} = {
     connection = {
       id = usbConn;
@@ -181,6 +186,7 @@ in
     ipv4 = {
       method = "auto";
       never-default = true;
+      ignore-auto-dns = true;
     };
     ipv6.method = "disabled";
   };

@@ -43,10 +43,13 @@ in
       ipv6.method = "auto";
     };
 
-    # Raspberry Pi on USB. The Pi side has a static 10.55.0.2/24 (gateway
-    # 10.55.0.1); "shared" also runs DHCP for a Pi that wants it, and NATs the
-    # Pi out through whatever this laptop is using. Never the laptop's default
-    # route. ssh rpi@10.55.0.2
+    # Raspberry Pi on USB. The Pi side has a static 10.55.0.2/24 (gateway and
+    # DNS 10.55.0.1); "shared" also runs DHCP for a Pi that wants it, and NATs
+    # the Pi out through whatever this laptop is using. Never the laptop's
+    # default route. ssh rpi@10.55.0.2
+    # Through the phone tunnel only TCP gets out (SOCKS5: no ping, no UDP), so
+    # the Pi must use 10.55.0.1 for DNS (dnsmasq -> resolved -> DNS over TLS),
+    # not a public resolver.
     rpi-usb = {
       connection = {
         id = "rpi-usb";
