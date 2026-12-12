@@ -1,83 +1,8 @@
 # Dolphin, file dialogs, KIO and other KDE apps: the settings made by hand in
 # the old Plasma setup, now written by plasma-manager.
-{ lib, pkgs, ... }:
-let
-  # File types that open in their own application and not inside Dolphin
-  # (File Associations > Embedding: "Show in separate viewer")
-  noEmbed = [
-    "application/json"
-    "application/pdf"
-    "application/x-docbook+xml"
-    "application/x-matroska"
-    "application/x-yaml"
-    "audio/aac"
-    "audio/mp4"
-    "audio/mpeg"
-    "audio/mpegurl"
-    "audio/ogg"
-    "audio/vnd.rn-realaudio"
-    "audio/vorbis"
-    "audio/x-flac"
-    "audio/x-mp3"
-    "audio/x-mpegurl"
-    "audio/x-ms-wma"
-    "audio/x-musepack"
-    "audio/x-oggflac"
-    "audio/x-pn-realaudio"
-    "audio/x-scpls"
-    "audio/x-speex"
-    "audio/x-vorbis"
-    "audio/x-vorbis+ogg"
-    "audio/x-wav"
-    "image/avif"
-    "image/bmp"
-    "image/heif"
-    "image/jpeg"
-    "image/png"
-    "image/webp"
-    "image/x-icns"
-    "text/markdown"
-    "text/plain"
-    "text/x-cmake"
-    "video/3gp"
-    "video/3gpp"
-    "video/3gpp2"
-    "video/avi"
-    "video/divx"
-    "video/dv"
-    "video/fli"
-    "video/flv"
-    "video/mp2t"
-    "video/mp4"
-    "video/mp4v-es"
-    "video/mpeg"
-    "video/msvideo"
-    "video/ogg"
-    "video/quicktime"
-    "video/vnd.divx"
-    "video/vnd.mpegurl"
-    "video/vnd.rn-realvideo"
-    "video/webm"
-    "video/x-avi"
-    "video/x-flv"
-    "video/x-m4v"
-    "video/x-matroska"
-    "video/x-mpeg2"
-    "video/x-ms-asf"
-    "video/x-ms-wmv"
-    "video/x-ms-wmx"
-    "video/x-msvideo"
-    "video/x-ogm"
-    "video/x-ogm+ogg"
-    "video/x-theora"
-    "video/x-theora+ogg"
-    "x-scheme-handler/geo"
-  ];
-in {
+# (The "show in separate viewer" file types are in mime.nix, with the default apps.)
+{ lib, pkgs, ... }: {
   programs.plasma.configFile = {
-    filetypesrc.EmbedSettings = lib.listToAttrs
-      (map (t: lib.nameValuePair "embed-${t}" false) noEmbed);
-
     dolphinrc = {
       MainWindow.MenuBar = "Disabled";
       General.ShowFullPath = true;   # full path in the location bar, not breadcrumbs only

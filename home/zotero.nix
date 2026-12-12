@@ -4,8 +4,9 @@
 #
 # Not declared: the library (~/Zotero), the sync password (in the profile's
 # logins.json), and pane and sidebar layout.
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
+  hl = import ./lib.nix { inherit lib pkgs; };
   profile = ".zotero/zotero/ppkwhpgo.default";
 
   # Better BibTeX. This pinned copy is only put in place when the profile has
@@ -22,7 +23,7 @@ let
     # in a new profile without asking.
     "extensions.autoDisableScopes" = 0;
 
-    "extensions.zotero.dataDir" = "/home/pganguli/Zotero";
+    "extensions.zotero.dataDir" = "${config.home.homeDirectory}/Zotero";
     "extensions.zotero.useDataDir" = true;
     "extensions.zotero.sync.server.username" = "prateek-ganguli";
     "extensions.zotero.httpServer.localAPI.enabled" = true;   # local API, for scripts and tools
@@ -34,12 +35,10 @@ let
     "extensions.zotero.translators.better-bibtex.citekeyFormat" = "auth.lower + shorttitle(3, 3) + year";
     "extensions.zotero.translators.better-bibtex.citekeyFormatEditing" = "auth.lower + shorttitle(3, 3) + year";
     "extensions.zotero.translators.better-bibtex.fillKeyAfter" = 1;
-    "extensions.zotero.translators.better-bibtex.path.git" = "/etc/profiles/per-user/pganguli/bin/git";
+    "extensions.zotero.translators.better-bibtex.path.git" = "/etc/profiles/per-user/${config.home.username}/bin/git";
   };
-  userJs = lib.concatStringsSep "\n"
-    (lib.mapAttrsToList (k: v: "user_pref(${builtins.toJSON k}, ${builtins.toJSON v});") prefs) + "\n";
 in {
-  home.file."${profile}/user.js".text = userJs;
+  home.file."${profile}/user.js".text = hl.userJs prefs;
 
   home.activation.zoteroBetterBibtex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     xpi="$HOME/${profile}/extensions/better-bibtex@iris-advies.com.xpi"

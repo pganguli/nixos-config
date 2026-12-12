@@ -6,8 +6,10 @@
 # (two Gmail accounts, UNC Outlook, their CalDAV and CardDAV links, signatures).
 # Home Manager's programs.thunderbird keeps its profile in ~/.thunderbird, not
 # in the profile above, and the accounts hold sign-in state and sync tokens.
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
+  hl = import ./lib.nix { inherit lib pkgs; };
+
   prefs = {
     # Reading
     "general.smoothScroll" = false;
@@ -48,8 +50,6 @@ let
     "network.cookie.cookieBehavior" = 1;      # block third-party cookies
     "privacy.globalprivacycontrol.enabled" = true;
   };
-  userJs = lib.concatStringsSep "\n"
-    (lib.mapAttrsToList (k: v: "user_pref(${builtins.toJSON k}, ${builtins.toJSON v});") prefs) + "\n";
 in {
-  xdg.configFile."thunderbird/0aj7a1dl.default/user.js".text = userJs;
+  xdg.configFile."thunderbird/0aj7a1dl.default/user.js".text = hl.userJs prefs;
 }

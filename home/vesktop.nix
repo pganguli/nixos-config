@@ -5,7 +5,9 @@
 # are still the defaults, so they are not declared.
 { lib, pkgs, ... }:
 let
-  declared = pkgs.writeText "vesktop-settings.json" (builtins.toJSON {
+  hl = import ./lib.nix { inherit lib pkgs; };
+in {
+  home.activation.vesktopSettings = hl.mergeJsonActivation ".config/vesktop/settings.json" {
     arRPC = true;                       # Discord rich presence for local games/apps
     hardwareVideoAcceleration = true;
     tray = false;
@@ -14,18 +16,5 @@ let
     enableSplashScreen = false;
     splashTheming = false;
     enableTaskbarFlashing = true;
-  });
-in {
-  home.activation.vesktopSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    f="$HOME/.config/vesktop/settings.json"
-    run mkdir -p "$(dirname "$f")"
-    if [ -f "$f" ]; then
-      tmp="$(mktemp)"
-      ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$f" ${declared} > "$tmp" \
-        && run install -m 644 "$tmp" "$f"
-      rm -f "$tmp"
-    else
-      run install -m 644 ${declared} "$f"
-    fi
-  '';
+  };
 }
