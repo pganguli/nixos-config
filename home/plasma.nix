@@ -195,6 +195,14 @@ in {
           "KrohnkiteBTreeLayout" = "Meta+E";       # splits, like i3's default layout
           "KrohnkiteTileLayout" = "Meta+T";
           "KrohnkiteNextLayout" = "Meta+\\";
+          "KrohnkitePreviousLayout" = "Meta+|";
+
+          # i3: Mod+v / Mod+h pick the split direction. Krohnkite already splits
+          # the focused window along its longer side (top/bottom on a portrait
+          # screen); Meta+V flips the split that holds the focused window
+          # (side by side <-> one above the other). Meta+R flips every split.
+          "KrohnkiteRotatePart" = [ "Meta+V" "Meta+Shift+R" ];
+          "KrohnkiteRotate" = "Meta+R";
 
           # Krohnkite defaults that clash with other keys
           "KrohnkiteSetMaster" = "Meta+Shift+Return";   # Meta+Return is the terminal
@@ -256,6 +264,21 @@ in {
       recordRegion = [ ];
       recordWindow = [ ];
     };
+
+    # Many apps (Firefox, Zed, Qt/KDE apps, ...) remember that they were
+    # maximized and ask for it again at start, which keeps them out of the
+    # tiling. Open every normal window unmaximized; Meta+F still maximizes it
+    # afterwards. ("initially" only touches the window when it appears.)
+    window-rules = [
+      {
+        description = "Tiling: open windows unmaximized";
+        match.window-types = [ "normal" ];
+        apply = {
+          maximizehoriz = false;
+          maximizevert = false;
+        };
+      }
+    ];
 
     hotkeys.commands."screenshot-ocr" = {
       name = "Screenshot to text (OCR)";
@@ -331,7 +354,16 @@ in {
           FocusPolicy = "FocusFollowsMouse";
           NextFocusPrefersMouse = true;
           DelayFocusInterval = 0;
-          Placement = "Maximizing";
+          # Not "Maximizing": Krohnkite leaves maximized windows out of the
+          # tiling, so every new window ended up maximized and untiled. Tiled
+          # windows are placed by Krohnkite; this is only for floating ones.
+          Placement = "Centered";
+          # KWin's own snapping: dragging a window to the top edge maximizes
+          # it, to a side edge half-tiles it (always side by side, even on the
+          # portrait screen). Both fight Krohnkite, which splits where you drop
+          # a dragged window (edge of a window or of the screen).
+          ElectricBorderMaximize = false;
+          ElectricBorderTiling = false;
         };
 
         Plugins = {
@@ -350,7 +382,18 @@ in {
           # window fills it, one at a time), Meta+E goes back to splits.
           binaryTreeLayoutOrder = 1;
           monocleLayoutOrder = 2;
-          tileLayoutOrder = 3;
+          stackedLayoutOrder = 3;
+          tileLayoutOrder = 4;
+          # Only the layouts that have a key (Meta+E/W/S/T), so Meta+\ cycles
+          # through four layouts and not twelve.
+          threeColumnLayoutEnabled = false;
+          spiralLayoutEnabled = false;
+          quarterLayoutEnabled = false;
+          columnsLayoutEnabled = false;
+          spreadLayoutEnabled = false;
+          floatingLayoutEnabled = false;
+          stairLayoutEnabled = false;
+          cascadeLayoutEnabled = false;
 
           # Zoom: all its windows float, but the two main ones tile
           # (the i3 for_window rules). The first line that matches wins.
