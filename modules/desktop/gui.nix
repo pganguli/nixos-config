@@ -28,6 +28,10 @@
       };
   };
 
+  # GParted relaunches itself as root via pkexec; since 26.11 the setuid
+  # pkexec wrapper is opt-in ("pkexec must be setuid root" without it).
+  security.polkit.enablePkexecWrapper = true;
+
   programs.virt-manager.enable = true;
   virtualisation.libvirtd.enable = true;
 
