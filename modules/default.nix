@@ -10,6 +10,7 @@
     ./system/dns.nix
     ./system/eduroam.nix   # iwd + eduroam: the eduroam-iwd command
     ./system/tetherfusenet.nix   # phone tethering: tun2proxy to TetherFuseNet's SOCKS5
+    ./system/wired.nix     # Ethernet / Raspberry Pi USB profiles
     ./system/storage.nix
     ./system/swap.nix
     ./system/power.nix

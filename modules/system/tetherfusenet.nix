@@ -12,11 +12,13 @@ let
   # one of those profiles comes up and stops it when it goes down. Every other
   # network (eduroam, home Wi-Fi, ...) is left alone.
   #
-  # The NM profiles themselves live in NetworkManager's state, not here. Re-apply
-  # if they are ever recreated (no default route or IPv6 through the phone):
+  # "Tether" is defined below and only matches the phone's USB tethering drivers
+  # (cdc_ncm, older Androids rndis_host), so other USB network devices, like a
+  # Raspberry Pi gadget, don't start the tunnel (see wired.nix).
+  # The Wi-Fi Direct profile still lives in NetworkManager's state. Re-apply if it
+  # is ever recreated (no default route or IPv6 through the phone):
   #   nmcli con modify "DIRECT-TF-NET_nomap" ipv4.never-default yes ipv6.method disabled \
   #     802-11-wireless.powersave 2
-  #   nmcli con modify "Tether" ipv4.never-default yes ipv6.method disabled
   #
   # Check it with:
   #   systemctl list-units 'tun2proxy@*'
@@ -105,6 +107,9 @@ let
         # first run has no phone address yet; the second one has it and starts
         # the tunnel. So no address is normal here: skip without logging.
         [ -n "$PHONE" ] || exit 0
+        # NM reports 0.0.0.0 when a profile has no real gateway; that isn't a
+        # phone, so leave whatever tunnel is running alone
+        [ "$PHONE" != 0.0.0.0 ] || exit 0
         UNIT="tun2proxy@$PHONE.service"
         if ! systemctl is-active --quiet "$UNIT"; then
           # One tunnel at a time (both would want tun0): the newest connection wins
@@ -162,4 +167,21 @@ in
   networking.networkmanager.dispatcherScripts = [
     { type = "basic"; source = dispatch; }
   ];
+
+  # Phone USB tether: DHCP from the phone, but no default route or IPv6 through
+  # it (traffic goes via tun0 instead)
+  networking.networkmanager.ensureProfiles.profiles.${usbConn} = {
+    connection = {
+      id = usbConn;
+      uuid = "6392cd04-cab8-3161-ba49-5875cf1db3b4";   # same as the old /etc profile
+      type = "ethernet";
+    };
+    match.driver = "cdc_ncm;rndis_host;";   # keyfile lists are ;-separated
+    ethernet = { };
+    ipv4 = {
+      method = "auto";
+      never-default = true;
+    };
+    ipv6.method = "disabled";
+  };
 }
