@@ -21,5 +21,6 @@
   environment.systemPackages = with pkgs; [
     compsize   # shows btrfs compression ratio
     caligula   # flashes disk images to drives (like Etcher)
+    rpi-imager # Raspberry Pi Imager (flashes and preconfigures Pi OS images)
   ];
 }
