@@ -6,15 +6,19 @@ let
   # udev renames them to a fixed name so the "rpi-usb" profile can match them;
   # the default name encodes the USB port and the MAC changes on every boot.
   gadgetIface = "usbpi";
+
+  # The Thunderbolt dock's Ethernet port (Realtek USB LAN, r8152). The name
+  # encodes the USB port path: plugging the dock into another port renames it
+  # (check with `nmcli dev`).
+  dockIface = "enp6s0u1u4u3";
 in
 {
   # ---------- Wired NetworkManager profiles ----------
   # Which profile a wired interface gets is decided by its driver/name:
   #   phone USB tether (cdc_ncm, rndis_host)  -> "Tether"   (tetherfusenet.nix)
   #   Raspberry Pi USB gadget (usbpi)         -> "rpi-usb"  (below)
+  #   the dock's port (enp6s0u1u4u3)          -> "xu4-share" (below)
   #   anything else                           -> "Ethernet" (below)
-  # (The dock port enp6s0u1u4u3 still goes to "xu4-share" by interface name and
-  # its higher priority, see hosts/lenowo/default.nix.)
   #
   # These profiles are written to /run/NetworkManager/system-connections on
   # every boot and switch; edits made in Plasma/nmcli don't survive.
@@ -64,8 +68,23 @@ in
       };
       ipv6.method = "link-local";
     };
+
+    # The dock's Ethernet port shares this laptop's connection with the Odroid
+    # XU4: "shared" gives it 10.42.0.1/24, with DHCP and DNS from NM's dnsmasq
+    # and NAT out through whatever this laptop is using.
+    xu4-share = {
+      connection = {
+        id = "xu4-share";
+        uuid = "e949ae5f-7df5-4911-93e2-bad847086fd1";   # same as the old /etc profile
+        type = "ethernet";
+        interface-name = dockIface;
+      };
+      ethernet = { };
+      ipv4.method = "shared";
+      ipv6.method = "disabled";
+    };
   };
 
-  # Lets the Pi's DHCP and DNS requests through to NM's dnsmasq
-  networking.firewall.trustedInterfaces = [ gadgetIface ];
+  # Lets the Pi's and the XU4's DHCP and DNS requests through to NM's dnsmasq
+  networking.firewall.trustedInterfaces = [ gadgetIface dockIface ];
 }

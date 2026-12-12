@@ -7,15 +7,20 @@
     ./system/users.nix
     ./system/locale.nix
     ./system/security.nix
-    ./system/tailscale.nix
-    ./system/dns.nix
-    ./system/eduroam.nix   # iwd + eduroam: the eduroam-iwd command
-    ./system/tetherfusenet.nix   # phone tethering: tun2proxy to TetherFuseNet's SOCKS5
-    ./system/wired.nix     # Ethernet / Raspberry Pi USB profiles
     ./system/storage.nix
     ./system/swap.nix
     ./system/power.nix
     ./system/home.nix      # Home Manager (the user config is in ../home)
+
+    # Network
+    ./network/networkmanager.nix   # NetworkManager + iwd, Wi-Fi regulatory domain
+    ./network/dns.nix              # DNS over TLS (systemd-resolved)
+    ./network/wifi.nix             # Wi-Fi profiles (passwords in a root-only file)
+    ./network/wired.nix            # Ethernet, Raspberry Pi USB and dock (XU4) profiles
+    ./network/eduroam.nix          # iwd + eduroam: the eduroam-iwd command
+    ./network/tetherfusenet.nix    # phone tethering: tun2proxy to TetherFuseNet's SOCKS5
+    ./network/vpn.nix              # UNC AnyConnect VPN (OpenConnect)
+    ./network/tailscale.nix
 
     # Desktop
     ./desktop/desktop.nix

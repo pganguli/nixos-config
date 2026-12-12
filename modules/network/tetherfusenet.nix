@@ -14,11 +14,9 @@ let
   #
   # "Tether" is defined below and only matches the phone's USB tethering drivers
   # (cdc_ncm, older Androids rndis_host), so other USB network devices, like a
-  # Raspberry Pi gadget, don't start the tunnel (see wired.nix).
-  # The Wi-Fi Direct profile still lives in NetworkManager's state. Re-apply if it
-  # is ever recreated (no default route or IPv6 through the phone):
-  #   nmcli con modify "DIRECT-TF-NET_nomap" ipv4.never-default yes ipv6.method disabled \
-  #     802-11-wireless.powersave 2
+  # Raspberry Pi gadget, don't start the tunnel (see wired.nix). Both profiles
+  # are declared at the bottom; the Wi-Fi Direct password is in the secrets
+  # file (see wifi.nix).
   #
   # Check it with:
   #   systemctl list-units 'tun2proxy@*'
@@ -187,6 +185,31 @@ in
       method = "auto";
       never-default = true;
       ignore-auto-dns = true;
+    };
+    ipv6.method = "disabled";
+  };
+
+  # Phone over Wi-Fi Direct: same idea, no default route or IPv6 through the
+  # phone. Power save off ("2"); the dispatcher's harden() also turns it off,
+  # since NM ignores this setting with the iwd backend.
+  networking.networkmanager.ensureProfiles.profiles.${wifiConn} = {
+    connection = {
+      id = wifiConn;
+      uuid = "1f8122df-9624-45b3-be5f-35dd7f9657bd";   # same as the old /etc profile
+      type = "wifi";
+    };
+    wifi = {
+      ssid = wifiConn;
+      mode = "infrastructure";
+      powersave = 2;
+    };
+    wifi-security = {
+      key-mgmt = "wpa-psk";
+      psk = "$TETHER_WIFI_PSK";
+    };
+    ipv4 = {
+      method = "auto";
+      never-default = true;
     };
     ipv6.method = "disabled";
   };
