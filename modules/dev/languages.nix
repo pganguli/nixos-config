@@ -10,8 +10,31 @@ let
     ];
   };
 in {
-  # nrfutil with a newer nrfutil-device than nixpkgs (see modules/dev/nrfutil/)
-  nixpkgs.overlays = [ (final: _prev: { nrfutil = final.callPackage ./nrfutil/package.nix { }; }) ];
+  # SEGGER's J-Link tarball is downloaded with a POST (curl --data, to accept the
+  # license), and nixpkgs' fetchurl always adds --continue-at. curl 8.23 (nixpkgs
+  # 26.11) refuses that combination: "curl: (43) HTTP upload cannot be resumed".
+  # This fetches it the same way minus the resume flag. Same file name and hash,
+  # so it's the same store path. nrfutil uses the separate -headless build.
+  # Remove when nixpkgs fixes it (build without this; the download should work).
+  # Bug: https://github.com/NixOS/nixpkgs/issues/580434
+  # Fix (adds a "resumable" flag to fetchurl, open as of 2026-12-07; it also has
+  # to reach nixos-26.11): https://github.com/NixOS/nixpkgs/pull/589505
+  nixpkgs.overlays = [
+    (final: prev:
+      let
+        fetchNoResume = { url, hash, curlOpts ? "", ... }:
+          final.runCommand (baseNameOf url) {
+            nativeBuildInputs = [ final.curl ];
+            outputHash = hash;
+            outputHashMode = "flat";
+            SSL_CERT_FILE = "${final.cacert}/etc/ssl/certs/ca-bundle.crt";
+            inherit url curlOpts;
+          } ''curl -L --fail $curlOpts -o "$out" "$url"'';
+      in {
+        segger-jlink = prev.segger-jlink.override { fetchurl = fetchNoResume; };
+        segger-jlink-headless = prev.segger-jlink-headless.override { fetchurl = fetchNoResume; };
+      })
+  ];
 
   programs.java.enable = true;   # also sets JAVA_HOME
 
@@ -64,7 +87,7 @@ in {
     # Rust stable (Nix manages the version)
     rustc cargo rustfmt clippy rust-analyzer
 
-    # Embedded: Nordic nrfutil and Zephyr's west
+    # Embedded: Nordic nrfutil (pkgs/nrfutil, newer nrfutil-device) and Zephyr's west
     # (nrfutil 8 downloads its subcommands at runtime; withExtensions pins them in Nix)
     (nrfutil.withExtensions [
       "nrfutil-device"
@@ -78,7 +101,7 @@ in {
     ninja dtc gperf
 
     # Debug probes: OpenOCD, and SEGGER J-Link (JLinkExe, JLinkGDBServer, ...;
-    # the license is accepted in modules/system/nix.nix)
+    # the license is accepted in modules/system/nix.nix, the fetch fix is above)
     openocd segger-jlink
 
     # Serial console (/dev/ttyUSB*, /dev/ttyACM*; you are in the "dialout" group)
@@ -95,20 +118,8 @@ in {
     # Julia (Nix manages the version)
     julia-bin
 
-    # UPPAAL: modeling and verification of real-time systems (timed automata).
-    # 5.1.0-beta6: nixpkgs only has 5.0.0 (2023). Drop the override once nixpkgs catches up.
-    # Beta6 needs Java 21 (the package's "jdk17" argument is just the JDK it wraps).
-    ((uppaal.override { jdk17 = jdk21; }).overrideAttrs (old: {
-      version = "5.1.0-beta6";
-      src = fetchzip {
-        url = "https://download.uppaal.org/uppaal-5.1/uppaal-5.1.0/uppaal-5.1.0-beta6-linux64.zip";
-        hash = "sha256-v+ENLv6WniH2rY09y27XzneThjMYJ9gck2Kwa+M0j9A=";
-      };
-      # The package only wraps the GUI; expose the command-line verifier too.
-      postInstall = (old.postInstall or "") + ''
-        ln -s $out/lib/uppaal/bin/verifyta $out/bin/verifyta
-      '';
-    }))
+    # UPPAAL (timed automata): 5.1.0-beta6, from pkgs/uppaal.nix; adds verifyta
+    uppaal
 
     # Static site generator
     hugo
@@ -118,6 +129,7 @@ in {
 
     # Language servers (the list in home/files/nvim/plugin/40_lsp.lua; rust-analyzer is above)
     clang-tools                    # clangd
+    texlab                         # LaTeX (texliveFull is in modules/desktop/gui.nix)
     gopls
     basedpyright
     typescript-language-server

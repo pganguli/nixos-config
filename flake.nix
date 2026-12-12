@@ -28,14 +28,32 @@
     cmsis = { url = "github:ARM-software/CMSIS_6"; flake = false; };
   };
 
-  outputs = { nixpkgs, home-manager, claude-code-nix, ... }@inputs: {
-    nixosConfigurations.lenowo = nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./hosts/lenowo
-        home-manager.nixosModules.home-manager
-        { nixpkgs.overlays = [ claude-code-nix.overlays.default ]; }
-      ];
+  outputs = { self, nixpkgs, home-manager, claude-code-nix, ... }@inputs:
+    let
+      username = "pganguli";
+    in {
+      nixosConfigurations.lenowo = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs username; };
+        modules = [
+          ./hosts/lenowo
+          home-manager.nixosModules.home-manager
+          {
+            nixpkgs.overlays = [
+              claude-code-nix.overlays.default
+              (import ./pkgs { inherit inputs; })   # this repo's own packages
+            ];
+          }
+        ];
+      };
+
+      # This repo's packages, built from the system's nixpkgs (with its config
+      # and overlays), e.g. "nix build .#msp430-gcc"
+      packages.x86_64-linux =
+        let pkgs = self.nixosConfigurations.lenowo.pkgs;
+        in {
+          inherit (pkgs)
+            msp430-gcc mspdebug-tilib energytrace-util nrfutil uppaal eduroam-iwd;
+          inherit (pkgs.matlabPackages) matlab matlab-shell matlab-mlint matlab-mex;
+        };
     };
-  };
 }
