@@ -5,12 +5,13 @@
   # Hibernation: resume from the device that holds the swap file
   boot.resumeDevice = config.fileSystems."/".device;
 
-  # zswap: compress pages in RAM before they go to swap
-  systemd.tmpfiles.rules = [
-    "w /sys/module/zswap/parameters/compressor       - - - - zstd"
-    "w /sys/module/zswap/parameters/max_pool_percent - - - - 20"
-    "w /sys/module/zswap/parameters/enabled          - - - - 1"
-  ];
+  # zswap: compress pages in RAM before they go to swap.
+  # Set as kernel parameters (from boot) and again through sysfs at runtime.
+  boot.zswap = {
+    enable = true;
+    compressor = "zstd";
+    maxPoolPercent = 20;
+  };
 
   # Out of memory: with this much swap a runaway job would grind through it and
   # freeze the desktop before the kernel kills anything. oomd kills the app (its
