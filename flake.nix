@@ -70,7 +70,7 @@
           inherit (nixpkgs) lib;
         in
         # keys: the private keys in secrets/bootstrap.yaml (secrets/README.md)
-        import ./apps/keys.nix { inherit pkgs lib; }
+        import ./apps/keys.nix { inherit pkgs lib me; }
         # kitsune-provision, kitsune-deploy
         // import ./hosts/kitsune/apps.nix { inherit pkgs lib self me; };
 

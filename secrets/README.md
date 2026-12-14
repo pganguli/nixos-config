@@ -40,8 +40,65 @@ To build any host from scratch, you need only:
 | `nix run .#keys -- new-host <host> [--workstation]` | Makes a host key and stores it. Adds the host to `.sops.yaml`; with `--workstation`, also to `workstation.yaml`. |
 | `nix run .#keys -- age <host>` | Prints the host's age recipient. |
 | `nix run .#keys -- install <host> <root>` | Writes the host key to `<root>/etc/ssh`. |
+| `nix run .#keys -- paper` | Prints my GPG key for a paper backup. |
+| `nix run .#keys -- paper-check` | Rebuilds the key from a typed paper copy, and tests it. |
 
 Every command that decrypts asks for the GPG passphrase. gpg-agent keeps it for some minutes.
+
+## Back up the GPG key
+
+Everything in this repo and in pass opens with my GPG key. Keep it on paper,
+in two places, apart from lenowo. The public part is in `gpg-public.asc`.
+
+The paper copy stays encrypted with my passphrase: paper alone opens nothing.
+The repo files do not depend on the passphrase. To read them, you need the
+private key itself.
+
+### Make the paper copy
+
+1. Print the key to the terminal. It asks for the passphrase:
+   ```sh
+   nix run .#keys -- paper
+   ```
+   You get a header line and about 11 numbered lines of hex. Each line ends in a checksum.
+2. Copy everything by hand, on two sheets. Or print it from a computer you trust:
+   printers can keep a copy of each job.
+3. Run `clear`. Do not save the output to a file.
+4. Test each sheet. Type it in, then press Ctrl-D. It asks for the passphrase:
+   ```sh
+   nix run .#keys -- paper-check
+   ```
+   It rebuilds the key in a temporary keyring and decrypts a test message.
+   A typo stops it with the line number: `CRC on line 3 does not match`.
+5. Keep the sheets in two different places, apart from the passphrase if you
+   wrote that down.
+
+### Restore the key from paper
+
+On any machine with this repo:
+
+```sh
+nix shell nixpkgs#paperkey nixpkgs#gnupg
+gpg --dearmor < secrets/gpg-public.asc > /tmp/pub.gpg
+paperkey --pubring /tmp/pub.gpg --secrets <typed copy> | gpg --import
+```
+
+### Revocation certificate
+
+It tells others that the key is no longer valid. You need it only if the
+public key is published (on a keyserver or GitHub), and the private key is
+lost or stolen. Someone who has it can revoke the key, but cannot decrypt anything.
+
+1. Find out if the key is published:
+   - GitHub: Settings > SSH and GPG keys.
+   - keys.openpgp.org: `gpg --keyserver hkps://keys.openpgp.org --recv-keys C29AE6E6D0DA008211EC726D3C5E65391FC7EFC5`
+     ("No data" means not published there).
+2. Make it. Answer the questions, and give the passphrase:
+   ```sh
+   gpg --gen-revoke C29AE6E6D0DA008211EC726D3C5E65391FC7EFC5 > revoke.asc
+   ```
+3. Print it or keep it with the paper copies. Then remove the file: `shred -u revoke.asc`.
+4. To use it: `gpg --import revoke.asc`, then send the key to where it was published.
 
 ## One-time setup
 

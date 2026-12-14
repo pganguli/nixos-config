@@ -16,6 +16,7 @@
 
     # Secrets (secrets/README.md)
     sops ssh-to-age
+    paperkey   # paper backup of the GPG key ("nix run .#keys -- paper")
 
     # Search and files
     ripgrep fd tree fclones   # fzf comes from Home Manager
