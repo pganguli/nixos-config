@@ -1,6 +1,7 @@
-# Declared Wi-Fi networks. The passwords are in secrets/lenowo.yaml (sops), not here.
+# Declared Wi-Fi networks. The passwords are in secrets/workstation.yaml (sops,
+# shared by every workstation), not here.
 # sops-nix writes them into an env file (template below); the profiles use them as
-# $VAR. Change a password: "sops secrets/lenowo.yaml", then switch.
+# $VAR. Change a password: "sops secrets/workstation.yaml", then switch.
 #
 # Not nm-file-secret-agent (agent-owned passwords): NetworkManager asks the
 # logged-in user's agent first, which is Plasma's applet. It finds nothing in
@@ -36,13 +37,10 @@ in {
     };
   };
 
-  # secrets/lenowo.yaml -> env file. The phone's Wi-Fi Direct profile
+  # secrets/workstation.yaml -> env file. The phone's Wi-Fi Direct profile
   # (tetherfusenet.nix) uses DIRECT_TF_NET_PSK.
-  sops.secrets = {
-    "wifi/home" = { };
-    "wifi/hotspot_nomap" = { };
-    "wifi/direct-tf-net_nomap" = { };
-  };
+  sops.secrets = lib.genAttrs [ "wifi/home" "wifi/hotspot_nomap" "wifi/direct-tf-net_nomap" ]
+    (_: { sopsFile = ../../../secrets/workstation.yaml; });
   sops.templates."networkmanager.env" = {
     content = ''
       HOME_PSK=${config.sops.placeholder."wifi/home"}

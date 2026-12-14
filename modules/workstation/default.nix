@@ -1,9 +1,12 @@
-# lenowo's modules: desktop, development and laptop networking. hosts/lenowo imports
-# this and ../common (what every host shares), then adds its own hardware facts.
+# Workstation modules: desktop, development and laptop networking. Every
+# workstation (lenowo, ...) gets these and ../common from the workstation
+# function in flake.nix; hosts/<name>/ adds only its own hardware facts.
 { ... }: {
   imports = [
     # Base system
     ./system/nix.nix
+    ./system/boot.nix      # systemd-boot, kernel, SysRq
+    ./system/nvidia.nix    # NVIDIA + CUDA: off unless the host turns it on
     ./system/compat.nix    # nix-ld and envfs: running non-NixOS binaries and scripts
     ./system/users.nix     # groups (the user itself is in ../common)
     ./system/locale.nix
@@ -31,7 +34,7 @@
     ./terminal/cli.nix
 
     # Development
-    ./dev/languages.nix    # compilers, language servers, CUDA, Arduino, Nordic
+    ./dev/languages.nix    # compilers, language servers, Arduino, Nordic
     ./dev/android.nix      # Android SDK, NDK, emulator, Gradle, Kotlin
     ./dev/matlab.nix
     ./dev/msp430.nix

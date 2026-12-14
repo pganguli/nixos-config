@@ -12,10 +12,12 @@ creation_rules:
   - path_regex: ^secrets/bootstrap\.yaml$
     key_groups:
       - pgp: [*me]
-  - path_regex: ^secrets/lenowo\.yaml$
+  # Shared by every workstation (Wi-Fi passwords). "keys new-host <name> --workstation"
+  # adds a host to the age list on the marked line.
+  - path_regex: ^secrets/workstation\.yaml$
     key_groups:
       - pgp: [*me]
-        age: [*lenowo]
+        age: [*lenowo]  # workstations
   - path_regex: ^secrets/kitsune\.yaml$
     key_groups:
       - pgp: [*me]

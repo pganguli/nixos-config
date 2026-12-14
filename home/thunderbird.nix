@@ -1,6 +1,7 @@
-# Thunderbird preferences, written as user.js into the existing profile
-# (~/.config/thunderbird/0aj7a1dl.default). Thunderbird itself is installed in
-# modules/workstation/desktop/gui.nix.
+# Thunderbird preferences, written as user.js into the profile
+# ~/.config/thunderbird/0aj7a1dl.default. On a new machine, profiles.ini is
+# written too, so Thunderbird starts in that profile. Thunderbird itself is
+# installed in modules/workstation/desktop/gui.nix.
 #
 # Not declared on purpose: the mail accounts, calendars and address books
 # (two Gmail accounts, UNC Outlook, their CalDAV and CardDAV links, signatures).
@@ -9,6 +10,7 @@
 { lib, pkgs, ... }:
 let
   hl = import ./lib.nix { inherit lib pkgs; };
+  profile = "0aj7a1dl.default";   # the name of the first profile, kept for every machine
 
   prefs = {
     # Reading
@@ -51,5 +53,6 @@ let
     "privacy.globalprivacycontrol.enabled" = true;
   };
 in {
-  xdg.configFile."thunderbird/0aj7a1dl.default/user.js".text = hl.userJs prefs;
+  xdg.configFile."thunderbird/${profile}/user.js".text = hl.userJs prefs;
+  home.activation.thunderbirdProfile = hl.profilesIni ".config/thunderbird" profile;
 }

@@ -16,7 +16,7 @@ let
   # (cdc_ncm, older Androids rndis_host), so other USB network devices, like a
   # Raspberry Pi gadget, don't start the tunnel (see wired.nix). Both profiles
   # are declared at the bottom; the Wi-Fi Direct password is in
-  # secrets/lenowo.yaml (see wifi.nix).
+  # secrets/workstation.yaml (see wifi.nix).
   #
   # Check it with:
   #   systemctl list-units 'tun2proxy@*'
@@ -205,7 +205,7 @@ in
     };
     wifi-security = {
       key-mgmt = "wpa-psk";
-      psk = "$DIRECT_TF_NET_PSK";   # from secrets/lenowo.yaml (wifi.nix)
+      psk = "$DIRECT_TF_NET_PSK";   # from secrets/workstation.yaml (wifi.nix)
     };
     ipv4 = {
       method = "auto";

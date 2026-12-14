@@ -2,8 +2,9 @@
 # secrets/bootstrap.yaml (sops, encrypted to my GPG key only). Run inside this repo.
 #   add <name> [file]      store a key file (default: stdin) under <name>
 #   get <name>             print it
-#   new-host <host>        make an SSH host key for <host>, store it as <host>_host_key,
-#                          and let the host decrypt secrets/<host>.yaml
+#   new-host <host> [--workstation]
+#                          make an SSH host key for <host>, store it as <host>_host_key, and
+#                          let the host decrypt secrets/<host>.yaml (and secrets/workstation.yaml)
 #   age <host>             print <host>'s age recipient (for .sops.yaml)
 #   install <host> <root>  write <host>'s host key to <root>/etc/ssh (e.g. /mnt before nixos-install)
 # Names in use: ssh_ed25519 (my SSH key), <host>_host_key. secrets/README.md has the procedures.
@@ -16,7 +17,7 @@
       name = "keys";
       runtimeInputs = with pkgs; [ sops gnupg openssh ssh-to-age jq git gnused coreutils ];
       text = ''
-        usage() { sed -n '1,9s/^# \{0,1\}//p' ${./keys.nix} >&2; exit 1; }
+        usage() { sed -n '1,10s/^# \{0,1\}//p' ${./keys.nix} >&2; exit 1; }
         repo=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f "$repo/.sops.yaml" ] \
           || { echo "Run this inside the nixos config repo." >&2; exit 1; }
         cd "$repo"
@@ -51,8 +52,9 @@
             [ $# -eq 1 ] || usage
             recipient "$1" ;;
           new-host)
-            [ $# -eq 1 ] || usage
-            host=$1
+            [ $# -ge 1 ] || usage
+            host=$1; ws=''${2:-}
+            [ -z "$ws" ] || [ "$ws" = --workstation ] || usage
             if has "''${host}_host_key"; then
               echo "''${host}_host_key exists already. To replace it, remove it first:" >&2
               echo "  sops unset $file '[\"''${host}_host_key\"]'" >&2
@@ -61,18 +63,25 @@
             ssh-keygen -q -t ed25519 -N "" -C "root@$host" -f "$tmp/hostkey"
             add "''${host}_host_key" "$tmp/hostkey"
             r=$(ssh-to-age < "$tmp/hostkey.pub")
-            # .sops.yaml: set the recipient and turn on the host's rule (the
-            # commented lines "# - &<host> ..." and "# age: [*<host>]")
-            sed -i -E \
-              -e "s|^(\s*)(# )?- &$host .*|\1- \&$host $r|" \
-              -e "s|^(\s*)# age: \[\*$host\]|\1age: [*$host]|" .sops.yaml
-            if grep -q "^\s*- &$host $r" .sops.yaml && grep -q "age: \[\*$host\]" .sops.yaml; then
-              [ -f "secrets/$host.yaml" ] && sops updatekeys -y "secrets/$host.yaml"
-              echo "$host can now decrypt secrets/$host.yaml. Commit .sops.yaml and secrets/."
+
+            # .sops.yaml: the host's recipient line ("- &<host> age1..."), new or replaced
+            if grep -qE "^\s*(# )?- &$host( |$)" .sops.yaml; then
+              sed -i -E "s|^(\s*)(# )?- &$host( .*)?$|\1- \&$host $r|" .sops.yaml
             else
-              echo "Add this recipient for $host to .sops.yaml, then run: sops updatekeys secrets/$host.yaml" >&2
-              echo "  $r" >&2
-            fi ;;
+              sed -i "/^creation_rules:/i\\  - \&$host $r" .sops.yaml
+            fi
+            files=()
+            if [ "$ws" = --workstation ]; then
+              # Add the host to the line marked "# workstations"
+              grep -q "# workstations" .sops.yaml || { echo "No '# workstations' line in .sops.yaml." >&2; exit 1; }
+              grep -qE "\*''${host}[],]" .sops.yaml || sed -i -E "/# workstations/s|\]|, *$host]|" .sops.yaml
+              files+=(secrets/workstation.yaml)
+            fi
+            # A rule of its own for secrets/<host>.yaml: the commented line "# age: [*<host>]"
+            sed -i -E "s|^(\s*)# age: \[\*$host\]|\1age: [*$host]|" .sops.yaml
+            [ -f "secrets/$host.yaml" ] && files+=("secrets/$host.yaml")
+            for f in "''${files[@]}"; do sops updatekeys -y "$f"; done
+            echo "$host can decrypt: ''${files[*]:-nothing yet}. Check .sops.yaml, then commit it and secrets/." ;;
           install)
             [ $# -eq 2 ] || usage
             host=$1; dir="$2/etc/ssh"

@@ -26,6 +26,34 @@
       fi
     '';
 
+  # An activation script that makes a Mozilla-style app (Thunderbird, Zotero)
+  # use the profile folder `profile` in `dir` (paths under $HOME): it writes
+  # profiles.ini when there is none, so a new machine starts in that folder
+  # and gets its user.js. An existing profiles.ini is never changed; if it
+  # does not list the folder, the switch prints a warning.
+  profilesIni = dir: profile:
+    let
+      ini = pkgs.writeText "profiles.ini" ''
+        [General]
+        StartWithLastProfile=1
+        Version=2
+
+        [Profile0]
+        Name=default
+        IsRelative=1
+        Path=${profile}
+        Default=1
+      '';
+    in
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      f="$HOME/${dir}/profiles.ini"
+      if [ ! -e "$f" ]; then
+        run install -D -m 644 ${ini} "$f"
+      elif ! grep -qx "Path=${profile}" "$f"; then
+        warnEcho "$f does not list ${profile}: the settings in it are not used."
+      fi
+    '';
+
   # Mozilla-style user.js text (Thunderbird, Zotero) from an attrset of prefs
   userJs = prefs: lib.concatStringsSep "\n"
     (lib.mapAttrsToList (k: v: "user_pref(${builtins.toJSON k}, ${builtins.toJSON v});") prefs) + "\n";

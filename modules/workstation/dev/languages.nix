@@ -1,15 +1,6 @@
-{ pkgs, lib, inputs, ... }:
-let
-  cudaRoot = pkgs.symlinkJoin {
-    name = "cuda-nvcc-cudart";
-    paths = with pkgs.cudaPackages; [
-      cuda_nvcc
-      (lib.getDev cuda_cudart)
-      (lib.getLib cuda_cudart)
-      (lib.getStatic cuda_cudart)
-    ];
-  };
-in {
+# Compilers, language servers and tools. CUDA is in ../system/nvidia.nix
+# (only on hosts with an NVIDIA GPU).
+{ pkgs, lib, inputs, ... }: {
   # The J-Link download fix is in pkgs/fixes.nix (applied in flake.nix)
 
   programs.java.enable = true;   # also sets JAVA_HOME
@@ -19,9 +10,6 @@ in {
 
   # rust-analyzer needs the source of the Rust standard library
   environment.variables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
-
-  # Build systems (CMake, PyTorch, etc.) look for the toolkit here
-  environment.variables.CUDA_PATH = "${cudaRoot}";
 
   # nrf54-pwrbench's Makefile reads these (default: ../nrfx and ../cmsis)
   environment.variables.NRFX = "${inputs.nrfx}";
@@ -38,12 +26,6 @@ in {
     lld llvm                 # lld, llvm-objcopy, llvm-size (bare-metal clang builds)
     gcc-arm-embedded         # arm-none-eabi-gcc (make TOOLCHAIN=gcc)
     gnumake cmake gdb valgrind cppcheck
-
-    # CUDA: nvcc, cudart and headers only (the full cudatoolkit is several GB).
-    # Prebuilt PyTorch wheels bring their own CUDA libraries. For a build that
-    # needs more (cublas, cudnn...), add just that cudaPackages.* package.
-    # The driver (libcuda) comes from hardware.nvidia in hosts/lenowo/laptop.nix.
-    cudaRoot
 
     # Python
     (python3.withPackages (ps: with ps; [

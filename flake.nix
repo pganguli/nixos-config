@@ -38,16 +38,22 @@
       me = import ./me.nix;   # name, email, SSH key, domain
       # Overlays: fixes to nixpkgs packages, then this repo's own packages
       repoOverlays = [ (import ./pkgs/fixes.nix) (import ./pkgs { inherit inputs; }) ];
-    in {
-      nixosConfigurations.lenowo = nixpkgs.lib.nixosSystem {
+
+      # A laptop with my full desktop setup. hosts/<name>/ holds only its
+      # hardware; hosts/README.md tells how to add one.
+      workstation = name: nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs me; };
         modules = [
-          ./hosts/lenowo
+          ./hosts/${name}
+          ./modules/common
+          ./modules/workstation
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           { nixpkgs.overlays = [ claude-code-nix.overlays.default ] ++ repoOverlays; }
         ];
       };
+    in {
+      nixosConfigurations.lenowo = workstation "lenowo";
 
       # Oracle Cloud micro VM (soju, Miniflux, ntfy). Built on lenowo, never on the VM:
       #   nix run .#kitsune-deploy

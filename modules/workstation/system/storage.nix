@@ -1,4 +1,11 @@
-{ pkgs, ... }: {
+{ config, lib, pkgs, ... }:
+let
+  # LUKS device under / (named in hardware-configuration.nix)
+  rootLuksName = lib.removePrefix "/dev/mapper/" config.fileSystems."/".device;
+in {
+  # Let TRIM pass through LUKS to the SSD
+  boot.initrd.luks.devices.${rootLuksName}.allowDiscards = true;
+
   # Btrfs mount options (these merge with hardware-configuration.nix)
   fileSystems."/".options     = [ "compress=zstd" "noatime" ];
   fileSystems."/home".options = [ "compress=zstd" "noatime" ];

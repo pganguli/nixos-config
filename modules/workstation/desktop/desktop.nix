@@ -26,21 +26,6 @@
   # is the mail client here.
   programs.kde-pim.enable = false;
 
-  # ksystemstats' GPU plugin runs "nvidia-smi dmon" forever, which keeps the
-  # NVIDIA GPU out of runtime suspend (~5-10 W). Remove the plugin; the
-  # System Monitor then has no NVIDIA/GPU sensors.
-  nixpkgs.overlays = [
-    (_final: prev: {
-      kdePackages = prev.kdePackages.overrideScope (_kfinal: kprev: {
-        ksystemstats = kprev.ksystemstats.overrideAttrs (old: {
-          postInstall = (old.postInstall or "") + ''
-            rm $out/lib/qt-6/plugins/ksystemstats/ksystemstats_plugin_gpu.so
-          '';
-        });
-      });
-    })
-  ];
-
   # Turn off the DrKonqi crash handler and its notifications (the IBus Wayland
   # panel crashes often, and KWin restarts it). DrKonqi is a required Plasma
   # package, so mask its units instead. systemd-coredump still records crashes

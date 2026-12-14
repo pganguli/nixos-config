@@ -1,13 +1,16 @@
-# Zotero preferences, written as user.js into the existing profile
-# (~/.zotero/zotero/ppkwhpgo.default). Zotero itself is installed in
-# modules/workstation/desktop/gui.nix.
+# Zotero preferences, written as user.js into the profile
+# ~/.zotero/zotero/ppkwhpgo.default. On a new machine, profiles.ini is written
+# too, so Zotero starts in that profile, and Better BibTeX is put in it.
+# Zotero itself is installed in modules/workstation/desktop/gui.nix.
 #
-# Not declared: the library (~/Zotero), the sync password (in the profile's
-# logins.json), and pane and sidebar layout.
+# Not declared: the sync password (in the profile's logins.json), and pane and
+# sidebar layout. The library (~/Zotero) comes back through Zotero sync.
 { config, lib, pkgs, ... }:
 let
   hl = import ./lib.nix { inherit lib pkgs; };
-  profile = ".zotero/zotero/ppkwhpgo.default";
+  profileDir = ".zotero/zotero";
+  profileName = "ppkwhpgo.default";   # the name of the first profile, kept for every machine
+  profile = "${profileDir}/${profileName}";
 
   # Better BibTeX. This pinned copy is only put in place when the profile has
   # none (a new profile or machine); Better BibTeX then updates itself, so a
@@ -39,6 +42,8 @@ let
   };
 in {
   home.file."${profile}/user.js".text = hl.userJs prefs;
+
+  home.activation.zoteroProfile = hl.profilesIni profileDir profileName;
 
   home.activation.zoteroBetterBibtex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     xpi="$HOME/${profile}/extensions/better-bibtex@iris-advies.com.xpi"
