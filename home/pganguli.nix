@@ -3,7 +3,14 @@ let
   hl = import ./lib.nix { inherit lib pkgs; };
   home = config.home.homeDirectory;
 in {
-  imports = [ ./plasma.nix ./plasma-panel.nix ./plasma-apps.nix ./mime.nix ./zed.nix ./vesktop.nix ./firefox.nix ./thunderbird.nix ./zotero.nix ];
+  imports = [
+    # Shell and command-line tools
+    ./git.nix ./terminal.nix ./ssh.nix ./pass.nix
+    # Desktop
+    ./plasma ./mime.nix
+    # Apps
+    ./firefox.nix ./thunderbird.nix ./zotero.nix ./zed.nix ./vesktop.nix ./halloy.nix
+  ];
 
   # Do not change
   home.stateVersion = "26.05";
@@ -22,7 +29,7 @@ in {
     GOPATH = "$HOME/.go";
 
     # Python for programs installed from PyPI (wheels): uv's own builds, which
-    # run through nix-ld (modules/system/nix.nix). Nix's Python can't find the
+    # run through nix-ld (modules/workstation/system/compat.nix). Nix's Python can't find the
     # shared libraries that wheels expect. Plain "python3" stays Nix's.
     # Not declared (installed by hand into ~/.local; on a new machine run):
     #   uv python install 3.12            # also 3.8 and 3.9, for older projects
@@ -32,167 +39,6 @@ in {
     PIPX_DEFAULT_PYTHON = "$HOME/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python3.12";
   };
 
-  # ---------- Git ----------
-  programs.git = {
-    enable = true;
-    package = pkgs.gitFull;   # includes the libsecret credential helper
-    lfs.enable = true;
-    ignores = [ "CLAUDE.md" "**/.claude/" ];
-    settings = {
-      user = {
-        name = "Prateek Ganguli";
-        email = "prateek.ganguli@gmail.com";
-        signingkey = "${home}/.ssh/ssh_ed25519.pub";
-      };
-      core.editor = "nvim";
-      init.defaultBranch = "main";
-      alias = {
-        ap = "add --patch";
-        big = "!git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize:disk) %(rest)' | awk '/^blob/ {print $3, $4}' | sort -rn | numfmt --to=iec-i --suffix=B --padding=10 --field=1 | column -t";
-        big-lfs = "!git lfs ls-files --size --all | awk '{gsub(/[()]/, \"\"); print $(NF-1) $NF, $3}' | sort -rh | column -t";
-        bm = "branch --move --force";
-        br = "branch";
-        brh = "!f() { git branch --force \"$1\" HEAD; }; f";
-        cb = "checkout -b";
-        ci = "commit";
-        cia = "commit --amend";
-        co = "checkout";
-        di = "diff";
-        discard = "!echo -n 'Remove all untracked files? [y/N]: ' && read 'x' && [ $x = 'y' ] && git checkout --force && git clean -d --interactive";
-        dl = "diff HEAD~1";
-        ds = "diff --staged";
-        ignore = "!git update-index --assume-unchanged";
-        ignored = "!git ls-files -v |grep ^[a-z]";
-        lg = "log --oneline --decorate --graph --all";
-        ll = "log -1 HEAD --stat";
-        lo = "log --oneline --decorate";
-        lp = "log --patch";
-        ls = "ls-tree --full-tree --name-only -r HEAD";
-        mxt = "merge -X theirs";
-        pu = "push";
-        puo = "push --set-upstream origin";
-        rao = "remote add origin";
-        rau = "remote add upstream";
-        re = "checkout --";
-        ri = "rebase --interactive";
-        rir = "rebase --interactive --root";
-        rsuo = "remote set-url origin";
-        sc = "switch --create";
-        st = "status";
-        subu = "submodule update --init --recursive";
-        sw = "switch";
-        unignore = "!git update-index --no-assume-unchanged";
-        unstage = "reset HEAD --";
-      };
-      commit = {
-        gpgsign = true;    # sign with the SSH key (user.signingkey), through ssh-agent
-        verbose = true;
-      };
-      tag.gpgsign = true;
-      gpg.format = "ssh";
-      gpg.ssh.allowedSignersFile = "${home}/.ssh/allowed_signers";   # to verify signatures
-      push = {
-        default = "simple";
-        autoSetupRemote = true;
-      };
-      pull.ff = "only";
-      diff.algorithm = "histogram";
-      merge = {
-        ff = "no";
-        commit = "no";
-        tool = "nvimdiff2";
-        conflictstyle = "zdiff3";
-      };
-      mergetool.keepBackup = false;
-      rerere.enabled = true;
-      url."git@github.com:".insteadOf = "https://github.com/";
-      url."git@salsa.debian.org:".insteadOf = "https://salsa.debian.org/";
-      url."git@es-git.cs.uni-tuebingen.de:".insteadOf = "https://es-git.cs.uni-tuebingen.de/";
-      color.ui = "auto";
-      credential.helper = "libsecret";
-    };
-  };
-
-  # GitHub CLI. Run "gh auth login" once. git keeps using SSH keys (see the
-  # url.insteadOf entries above), so gh must not take over the credential helper.
-  programs.gh = {
-    enable = true;
-    gitCredentialHelper.enable = false;
-    settings.git_protocol = "ssh";
-  };
-
-  # ---------- Fish ----------
-  programs.fish = {
-    enable = true;
-    plugins = [
-      { name = "pure"; src = pkgs.fishPlugins.pure.src; }   # Pure prompt, as in zsh
-    ];
-    interactiveShellInit = ''
-      set -g fish_greeting                      # no greeting message
-      fish_vi_key_bindings                      # vi mode
-      set -g pure_symbol_prompt '$'
-      set -g pure_symbol_reverse_prompt ':'     # symbol in vi normal mode
-      set -g pure_threshold_command_duration 1  # show duration of commands over 1 s
-    '';
-    functions = {
-      rmdempty = {
-        description = "Delete empty directories";
-        body = ''
-          if test (count $argv) -ne 1
-            echo "Usage: rmdempty <path>" >&2
-            return 1
-          end
-          find $argv[1] -empty -type d -delete
-        '';
-      };
-      rscp = {
-        description = "rsync wrapper";
-        body = ''
-          rsync --archive --compress --human-readable --verbose --partial --progress --modify-window=1 (string trim --right --chars=/ -- $argv)
-        '';
-      };
-      ring_bell = {
-        description = "Ring the bell before each prompt";
-        onEvent = "fish_prompt";
-        body = "printf '\\a'";
-      };
-    };
-    shellAbbrs = {
-      wifi-rescan = "nmcli device wifi list --rescan yes";
-    };
-  };
-
-  # fzf: Ctrl+R history, Ctrl+T files, Alt+C cd
-  programs.fzf.enable = true;
-
-  # direnv with nix-direnv: loads a project's Nix devShell when you cd into it
-  programs.direnv = {
-    enable = true;
-    nix-direnv.enable = true;
-  };
-
-  # ---------- Alacritty ----------
-  programs.alacritty = {
-    enable = true;
-    settings = {
-      env.TERM = "xterm-256color";
-      terminal.shell.program = "${pkgs.fish}/bin/fish";
-      window = {
-        decorations = "full";
-        dynamic_title = true;
-      };
-      scrolling.history = 65536;
-      cursor.style = {
-        shape = "Block";
-        blinking = "Always";
-      };
-      keyboard.bindings = [
-        # Shift+Enter sends ESC + CR (Nix has no \u escape, so fromJSON makes the ESC character)
-        { key = "Return"; mods = "Shift"; chars = builtins.fromJSON ''"\u001b\r"''; }
-      ];
-    };
-  };
-
   # virt-manager: connect to the system libvirt daemon on start (the window
   # sizes and column choices it also stores in dconf are UI state, not listed)
   dconf.settings."org/virt-manager/virt-manager/connections" = {
@@ -200,7 +46,7 @@ in {
     uris = [ "qemu:///system" ];
   };
 
-  # IBus (engine installed in modules/system/locale.nix): the settings made in
+  # IBus (engine installed in modules/workstation/system/locale.nix): the settings made in
   # ibus-setup and the Typing Booster preferences window. The "version" key
   # that IBus writes itself is not listed.
   dconf.settings = {
@@ -228,95 +74,7 @@ in {
     };
   };
 
-  # pass: the store is a private git repo, cloned by hand on a new machine:
-  #   git clone git@github.com:pganguli/password-store.git ~/.password-store
-  # (entries are encrypted to the GPG key in its .gpg-id; gpg-agent and the Qt
-  # pinentry are set up in modules/system/security.nix). PassFF's native host
-  # is in home/firefox.nix.
-  # Extensions: "pass otp" (one-time codes) and "pass audit" (weak, reused and
-  # leaked passwords).
-  programs.password-store = {
-    enable = true;
-    package = pkgs.pass.withExtensions (exts: [ exts.pass-otp exts.pass-audit ]);
-    settings.PASSWORD_STORE_DIR = "${config.home.homeDirectory}/.password-store";
-  };
-
-  # Fish completion for pass. The extensions only ship bash completion, and
-  # fish loads a single completion file per command, so this file takes the
-  # place of pass's own: it sources that file, then adds "otp" and "audit".
-  xdg.configFile."fish/completions/pass.fish".text = ''
-    source ${config.programs.password-store.package}/share/fish/vendor_completions.d/pass.fish
-
-    # pass otp [code] [-c] pass-name
-    # pass otp insert|append [-e] [-f] [-s] [-i issuer] [-a account] [pass-name]
-    # pass otp uri [-c] [-q] pass-name
-    # pass otp validate uri
-    set -l otp_sub insert append uri validate
-    complete -c pass -f -n __fish_pass_needs_command -a otp -d 'Command: generate or manage OTP codes'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and test (count (commandline -opc)) -eq 2' -a "$otp_sub code"
-    complete -c pass -f -n '__fish_pass_uses_command otp; and not __fish_seen_subcommand_from validate' -a '(__fish_pass_print_entries)'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and not __fish_seen_subcommand_from insert append uri validate' -s c -l clip -d 'Copy code to clipboard'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and __fish_seen_subcommand_from uri' -s c -l clip -d 'Copy URI to clipboard'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and __fish_seen_subcommand_from uri' -s q -l qrcode -d 'Show URI as QR code'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and __fish_seen_subcommand_from insert append' -s e -l echo -d 'Echo input'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and __fish_seen_subcommand_from insert append' -s f -l force -d 'Overwrite without asking'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and __fish_seen_subcommand_from insert append' -s s -l secret -d 'Prompt for secret, not URI'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and __fish_seen_subcommand_from insert append' -s i -l issuer -r -d 'Issuer (with --secret)'
-    complete -c pass -f -n '__fish_pass_uses_command otp; and __fish_seen_subcommand_from insert append' -s a -l account -r -d 'Account (with --secret)'
-
-    # pass audit [-n name] [pass-names...]
-    complete -c pass -f -n __fish_pass_needs_command -a audit -d 'Command: audit passwords for weakness and leaks'
-    complete -c pass -f -n '__fish_pass_uses_command audit' -a '(__fish_pass_print_entries_and_dirs)'
-    complete -c pass -f -n '__fish_pass_uses_command audit' -s n -l name -r -d 'Only audit entries matching name'
-    complete -c pass -f -n '__fish_pass_uses_command audit' -s q -l quiet -d 'Be quiet'
-    complete -c pass -f -n '__fish_pass_uses_command audit' -s v -l verbose -d 'Be verbose'
-  '';
-
-  # ---------- SSH ----------
-  # Client config from the old dotfiles: ~/.ssh/config includes ~/.ssh/config.d/*
-  home.file.".ssh/config".source = ./files/ssh/config;
-  home.file.".ssh/config.d" = {
-    source = ./files/ssh/config.d;
-    recursive = true;
-  };
-
-  # Tell every program in the Plasma session where the agent is. NixOS sets
-  # SSH_AUTH_SOCK only when XDG_RUNTIME_DIR already exists while it builds the
-  # login environment, which is not the case for the SDDM Wayland session, so
-  # terminals, ssh and git did not see the agent and asked for the passphrase.
-  xdg.configFile."plasma-workspace/env/ssh-agent.sh".text = ''
-    export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"
-  '';
-
-  # Load the SSH key into ssh-agent after login. ksshaskpass reads the
-  # passphrase from KWallet; the first time, it asks and offers to remember it.
-  systemd.user.services.ssh-add-keys = {
-    Unit = {
-      Description = "Add SSH keys to ssh-agent";
-      After = [ "graphical-session.target" "ssh-agent.service" ];
-      Requires = [ "ssh-agent.service" ];
-      PartOf = [ "graphical-session.target" ];
-    };
-    Service = {
-      Type = "oneshot";
-      Environment = [
-        "SSH_AUTH_SOCK=%t/ssh-agent"
-        "SSH_ASKPASS=${pkgs.kdePackages.ksshaskpass}/bin/ksshaskpass"
-        "SSH_ASKPASS_REQUIRE=force"
-      ];
-      ExecStart = "${pkgs.openssh}/bin/ssh-add %h/.ssh/ssh_ed25519";
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
-
-  # ---------- Files from the old dotfiles ----------
-  programs.tmux = {
-    enable = true;
-    shell = "${pkgs.fish}/bin/fish";   # tmux starts fish directly
-    sensibleOnTop = false;             # tmux.conf already sets what it needs
-    extraConfig = builtins.readFile ./files/tmux.conf;
-  };
-
+  # ---------- Other tools ----------
   # vifm: only the scripts are linked, so vifm can still write vifminfo.json
   programs.vifm = {
     enable = true;

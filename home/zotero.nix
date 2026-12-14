@@ -1,6 +1,6 @@
 # Zotero preferences, written as user.js into the existing profile
 # (~/.zotero/zotero/ppkwhpgo.default). Zotero itself is installed in
-# modules/desktop/gui.nix.
+# modules/workstation/desktop/gui.nix.
 #
 # Not declared: the library (~/Zotero), the sync password (in the profile's
 # logins.json), and pane and sidebar layout.

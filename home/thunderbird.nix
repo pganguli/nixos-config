@@ -1,6 +1,6 @@
 # Thunderbird preferences, written as user.js into the existing profile
 # (~/.config/thunderbird/0aj7a1dl.default). Thunderbird itself is installed in
-# modules/desktop/gui.nix.
+# modules/workstation/desktop/gui.nix.
 #
 # Not declared on purpose: the mail accounts, calendars and address books
 # (two Gmail accounts, UNC Outlook, their CalDAV and CardDAV links, signatures).

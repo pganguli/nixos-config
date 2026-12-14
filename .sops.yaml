@@ -1,0 +1,22 @@
+# Who can decrypt each file in secrets/. After a change here, run:
+#   sops updatekeys secrets/<file>.yaml
+# secrets/README.md has the full procedure.
+keys:
+  # Me: GPG key (the same key as pass). Can open every file.
+  - &me C29AE6E6D0DA008211EC726D3C5E65391FC7EFC5
+  # Hosts: age keys made from each SSH host key ("nix run .#keys -- age <host>").
+  - &lenowo age1v5fnv3gkal5wsdkz4ph2wjxm7flfwynsn62rcmtrwc6qqvtwdftqm4cwnm
+  - &kitsune age175zpa0nn7gl2gepee5l39eu3gunal6kpeekdxdl9xetlm2rdx4xqup42t7
+creation_rules:
+  # Private keys for a new machine (my SSH key, host keys). Only me.
+  - path_regex: ^secrets/bootstrap\.yaml$
+    key_groups:
+      - pgp: [*me]
+  - path_regex: ^secrets/lenowo\.yaml$
+    key_groups:
+      - pgp: [*me]
+        age: [*lenowo]
+  - path_regex: ^secrets/kitsune\.yaml$
+    key_groups:
+      - pgp: [*me]
+        age: [*kitsune]

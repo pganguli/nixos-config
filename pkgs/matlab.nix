@@ -14,7 +14,7 @@ let
   # The commands below are nix-matlab's, but built here from this system's pkgs
   # instead of taken from its overlay. nix-matlab builds its packages from its
   # own nixpkgs.legacyPackages, which ignores this system's nixpkgs.config, so
-  # the gtk2 setting in modules/dev/matlab.nix would not reach them.
+  # the gtk2 setting in modules/workstation/dev/matlab.nix would not reach them.
 
   # Sets INSTALL_DIR from ~/.config/matlab/nix.sh. With check = false, a
   # missing file is fine (matlab-shell runs before MATLAB is installed).

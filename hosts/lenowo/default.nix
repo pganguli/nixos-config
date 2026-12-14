@@ -3,7 +3,8 @@
     ./hardware-configuration.nix
     ./disk.nix
     ./laptop.nix
-    ../../modules
+    ../../modules/common
+    ../../modules/workstation
   ];
 
   # Boot

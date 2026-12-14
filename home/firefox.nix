@@ -5,7 +5,7 @@
     package = pkgs.firefox;
     # Lets PassFF talk to "pass". nixpkgs hard-codes plain pass (no
     # extensions) into the host, so OTP failed; give it the pass with
-    # pass-otp from programs.password-store (home/pganguli.nix).
+    # pass-otp from programs.password-store (home/pass.nix).
     nativeMessagingHosts = [
       (pkgs.passff-host.override { pass = config.programs.password-store.package; })
     ];
