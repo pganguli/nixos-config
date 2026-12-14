@@ -1,8 +1,8 @@
-# Commands for (re)creating and deploying kitsune, run from lenowo inside this repo:
+# Commands for (re)creating and deploying kitsune, run from a workstation inside this repo:
 #   nix run .#kitsune-provision -- <ip>     fresh Ubuntu VM -> NixOS with kitsune's host key,
 #                                           hardware files into the repo
 #   nix run .#kitsune-deploy    -- [host]   build here, switch the VM to this flake
-# host defaults to kitsune.<me.domain>. Secrets: secrets/README.md. Procedure: README.md.
+# host defaults to kitsune.<me.domain>. Secrets: secrets/README.md. Procedure: hosts/kitsune/README.md.
 { pkgs, lib, self, me }:
 let
   domain = "kitsune.${me.domain}";

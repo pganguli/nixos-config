@@ -18,8 +18,9 @@ NixOS and Home Manager configuration for my machines, as one flake.
 | `modules/workstation/` | Every workstation: system, network, desktop, terminal, development. NVIDIA is opt-in. |
 | `home/` | Home Manager: my programs and dotfiles (`home/files/`) |
 | `pkgs/` | My packages (overlay), nixpkgs config, fixes to nixpkgs packages |
-| `apps/` | Commands for `nix run .#<name>` |
+| `apps/` | Commands for `nix run .#<name>`: `keys` (secrets), `kitsune-*` |
 | `secrets/` | Encrypted secrets (sops). Start at `secrets/README.md`. |
+| `.sops.yaml` | Who can decrypt each file in `secrets/` |
 
 ## Daily use
 

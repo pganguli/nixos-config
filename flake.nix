@@ -72,7 +72,7 @@
         # keys: the private keys in secrets/bootstrap.yaml (secrets/README.md)
         import ./apps/keys.nix { inherit pkgs lib me; }
         # kitsune-provision, kitsune-deploy
-        // import ./hosts/kitsune/apps.nix { inherit pkgs lib self me; };
+        // import ./apps/kitsune.nix { inherit pkgs lib self me; };
 
       # This repo's packages, e.g. "nix build .#msp430-gcc". Same nixpkgs config
       # as lenowo (pkgs/config.nix), without evaluating all of lenowo.
