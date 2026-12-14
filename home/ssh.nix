@@ -1,11 +1,21 @@
 # SSH client config and ssh-agent for the Plasma session
-{ pkgs, ... }: {
+{ config, osConfig, lib, pkgs, ... }:
+let
+  # Host lists from secrets (modules/workstation/system/ssh-hosts.nix)
+  secretHostLists = lib.filterAttrs (n: _: lib.hasPrefix "ssh-config/" n) osConfig.sops.secrets;
+in {
   # Client config from the old dotfiles: ~/.ssh/config includes ~/.ssh/config.d/*
-  home.file.".ssh/config".source = ./files/ssh/config;
-  home.file.".ssh/config.d" = {
-    source = ./files/ssh/config.d;
-    recursive = true;
-  };
+  home.file = {
+    ".ssh/config".source = ./files/ssh/config;
+    # Public parts (only "git" now)
+    ".ssh/config.d" = {
+      source = ./files/ssh/config.d;
+      recursive = true;
+    };
+  } // lib.mapAttrs' (n: s:
+    lib.nameValuePair ".ssh/config.d/${lib.removePrefix "ssh-config/" n}" {
+      source = config.lib.file.mkOutOfStoreSymlink s.path;
+    }) secretHostLists;
 
   # Tell every program in the Plasma session where the agent is. NixOS sets
   # SSH_AUTH_SOCK only when XDG_RUNTIME_DIR already exists while it builds the

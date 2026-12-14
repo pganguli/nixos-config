@@ -7,6 +7,7 @@
     ./system/nix.nix
     ./system/boot.nix      # systemd-boot, kernel, SysRq
     ./system/nvidia.nix    # NVIDIA + CUDA: off unless the host turns it on
+    ./system/ssh-hosts.nix # my SSH host lists, from secrets (linked by home/ssh.nix)
     ./system/compat.nix    # nix-ld and envfs: running non-NixOS binaries and scripts
     ./system/users.nix     # groups (the user itself is in ../common)
     ./system/locale.nix

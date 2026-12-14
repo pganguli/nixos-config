@@ -8,7 +8,7 @@ This repo is public: only the values are encrypted. Key names are readable.
 | File | Contains | Who can decrypt |
 |---|---|---|
 | `bootstrap.yaml` | `ssh_ed25519` (my SSH key), `<host>_host_key` (each host's SSH host key) | me |
-| `workstation.yaml` | `wifi/home`, `wifi/hotspot_nomap`, `wifi/direct-tf-net_nomap` (the phone's Wi-Fi Direct) | me, every workstation |
+| `workstation.yaml` | `wifi/home`, `wifi/hotspot_nomap`, `wifi/direct-tf-net_nomap` (the phone's Wi-Fi Direct); `ssh-config/home`, `ssh-config/unc`, `ssh-config/vps` (my SSH host lists, `~/.ssh/config.d/`) | me, every workstation |
 | `kitsune.yaml` | soju, ntfy, Miniflux and restic secrets (`hosts/kitsune/README.md`) | me, kitsune |
 
 `../.sops.yaml` sets who can decrypt each file:
