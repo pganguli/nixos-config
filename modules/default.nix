@@ -36,5 +36,6 @@
     ./dev/matlab.nix
     ./dev/msp430.nix
     ./dev/lab-instruments.nix
+    ./dev/ham.nix          # CHIRP, Direwolf, AIOC udev rules
   ];
 }
