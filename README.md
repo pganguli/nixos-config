@@ -4,7 +4,7 @@ NixOS and Home Manager configuration for my machines, as one flake.
 
 | Host | What | Docs |
 |---|---|---|
-| lenowo | Laptop: KDE Plasma, development tools | this file, `secrets/README.md` |
+| lenowo | Laptop: KDE Plasma, development tools | `hosts/lenowo/README.md`, `secrets/README.md` |
 | kitsune | Oracle Cloud micro VM: soju, Miniflux, ntfy | `hosts/kitsune/README.md` |
 
 ## Layout
@@ -35,6 +35,7 @@ Commit each change. kitsune is built on lenowo, never on the VM.
 ## New machine
 
 1. Install lenowo, and get back my keys: "New machine: lenowo" in `secrets/README.md`.
+   It points to the disk steps in `hosts/lenowo/README.md`.
 2. Do the manual steps below. They are not in this repo: they hold sign-in
    state or data, or need an installer that runs by hand.
 

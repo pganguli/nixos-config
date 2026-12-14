@@ -72,7 +72,7 @@ On the installer:
    sudo -i
    export NIX_CONFIG="experimental-features = nix-command flakes"
    ```
-2. Partition the disk. Encrypt the root partition (LUKS), and mount everything at `/mnt`.
+2. Make the disk, and mount it at `/mnt`: "Make the disk" in `hosts/lenowo/README.md`.
 3. Get the tools. Clone this repo to its final place on the new disk:
    ```sh
    nix shell nixpkgs#git nixpkgs#gnupg nixpkgs#pinentry-curses
@@ -89,7 +89,7 @@ On the installer:
    ```sh
    nix run .#keys -- install lenowo /mnt
    ```
-6. Write the hardware file for this disk. Then check `hosts/lenowo/disk.nix`: `resume_offset` changes with a new swap file.
+6. Write the hardware file for this disk. Make sure that `disk.nix` has the new `resume_offset`.
    ```sh
    nixos-generate-config --root /mnt --show-hardware-config > hosts/lenowo/hardware-configuration.nix
    ```
