@@ -43,7 +43,9 @@ To build any host from scratch, you need only:
 
 Every command that decrypts asks for the GPG passphrase. gpg-agent keeps it for some minutes.
 
-## First setup (done once, on lenowo)
+## One-time setup
+
+Done for lenowo on 2026-12-14. Kept for reference, and for kitsune.
 
 1. Store my SSH key:
    ```sh
@@ -53,69 +55,75 @@ Every command that decrypts asks for the GPG passphrase. gpg-agent keeps it for 
    ```sh
    sudo cat /etc/ssh/ssh_host_ed25519_key | nix run .#keys -- add lenowo_host_key
    ```
-3. Make kitsune's host key. This also lets kitsune decrypt `kitsune.yaml`:
-   ```sh
-   nix run .#keys -- new-host kitsune
-   ```
-4. Put the Wi-Fi passwords in `lenowo.yaml`. Replace each `CHANGE-ME`.
-   The old values are in `/etc/nixos/secrets/networkmanager.env`.
+3. Put the Wi-Fi passwords in `lenowo.yaml`:
    ```sh
    sops secrets/lenowo.yaml
    ```
-5. Put kitsune's secrets in `kitsune.yaml`. Replace each `CHANGE-ME`:
-   ```sh
-   sops secrets/kitsune.yaml
-   ```
-6. Commit `.sops.yaml` and `secrets/`.
-7. Run `nh os switch`. Make sure that each Wi-Fi network connects.
-8. Remove the old file: `sudo rm -r /etc/nixos/secrets`.
+4. For kitsune: "First install" in `hosts/kitsune/README.md`.
 
 ## New machine: lenowo
 
-On the NixOS installer:
+You need: a NixOS installer USB, a copy of my GPG private key, and my passphrase.
 
-1. Partition, encrypt (LUKS) and mount the disk at `/mnt`.
-2. Get the tools and this repo:
+On the installer:
+
+1. Become root, and turn on flakes for this shell:
+   ```sh
+   sudo -i
+   export NIX_CONFIG="experimental-features = nix-command flakes"
+   ```
+2. Partition the disk. Encrypt the root partition (LUKS), and mount everything at `/mnt`.
+3. Get the tools. Clone this repo to its final place on the new disk:
    ```sh
    nix shell nixpkgs#git nixpkgs#gnupg nixpkgs#pinentry-curses
-   git clone https://github.com/pganguli/nixos-config.git && cd nixos-config   # this repo
+   git clone https://github.com/pganguli/nixos-config.git /mnt/home/pganguli/.config/nixos
+   cd /mnt/home/pganguli/.config/nixos
    ```
-3. Import the GPG key:
+4. Import the GPG key:
    ```sh
-   mkdir -p ~/.gnupg && echo "pinentry-program $(command -v pinentry-curses)" > ~/.gnupg/gpg-agent.conf
+   mkdir -p -m 700 ~/.gnupg && echo "pinentry-program $(command -v pinentry-curses)" > ~/.gnupg/gpg-agent.conf
    export GPG_TTY=$(tty)
    gpg --import <copy of the GPG private key>
    ```
-4. Put lenowo's host key in place:
+5. Put lenowo's host key in place:
    ```sh
    nix run .#keys -- install lenowo /mnt
    ```
-5. Update the hardware file. Then check `hosts/lenowo/disk.nix`: `resume_offset` changes with a new swap file.
+6. Write the hardware file for this disk. Then check `hosts/lenowo/disk.nix`: `resume_offset` changes with a new swap file.
    ```sh
    nixos-generate-config --root /mnt --show-hardware-config > hosts/lenowo/hardware-configuration.nix
    ```
-6. Install, then reboot:
+7. Give the repo to my user (the first user gets uid 1000). Install. Set my login password when asked for one.
    ```sh
+   chown -R 1000:users /mnt/home/pganguli
    nixos-install --flake .#lenowo
+   nixos-enter --root /mnt -c 'passwd pganguli'
    ```
-   At first boot, sops-nix decrypts `lenowo.yaml`, so Wi-Fi works.
+8. Reboot. At first boot, sops-nix decrypts `lenowo.yaml`, so Wi-Fi works.
 
 After you log in as yourself:
 
-1. Import the GPG key again, into your own keyring: `gpg --import <copy>`.
-2. Get this repo, and put back my SSH key:
+1. Import the GPG key into your own keyring:
    ```sh
-   git clone https://github.com/pganguli/nixos-config.git ~/.config/nixos && cd ~/.config/nixos
+   gpg --import <copy of the GPG private key>
+   ```
+2. Put back my SSH key, and use SSH for this repo:
+   ```sh
+   cd ~/.config/nixos
    mkdir -p -m 700 ~/.ssh
    (umask 077; nix run .#keys -- get ssh_ed25519 > ~/.ssh/ssh_ed25519)
    ssh-keygen -y -f ~/.ssh/ssh_ed25519 > ~/.ssh/ssh_ed25519.pub
    git remote set-url origin git@github.com:pganguli/nixos-config.git
    ```
-3. Get the pass store:
+3. Commit the new hardware file, if it changed:
+   ```sh
+   git commit -am "lenowo: hardware configuration for the new disk" && git push
+   ```
+4. Get the pass store:
    ```sh
    git clone git@github.com:pganguli/password-store.git ~/.password-store
    ```
-4. Run `nh os switch`. Home Manager does the rest.
+5. Run `nh os switch`. Home Manager does the rest.
 
 ## New machine: kitsune
 
