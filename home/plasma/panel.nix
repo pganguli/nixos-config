@@ -78,7 +78,6 @@ in {
             "org.kde.plasma.cameraindicator"
             "org.kde.plasma.clipboard"
             "org.kde.plasma.devicenotifier"
-            "org.kde.plasma.manage-inputmethod"
             "org.kde.plasma.mediacontroller"
             "org.kde.plasma.notifications"
             "org.kde.kscreen"

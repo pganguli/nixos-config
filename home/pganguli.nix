@@ -46,34 +46,6 @@ in {
     uris = [ "qemu:///system" ];
   };
 
-  # IBus (engine installed in modules/workstation/system/locale.nix): the settings made in
-  # ibus-setup and the Typing Booster preferences window. The "version" key
-  # that IBus writes itself is not listed.
-  dconf.settings = {
-    "desktop/ibus/general" = {
-      engines-order = [ "xkb:us::eng" "typing-booster" ];
-      preload-engines = [ "xkb:us::eng" "typing-booster" ];
-      use-system-keyboard-layout = true;
-    };
-    "desktop/ibus/general/hotkey".triggers = [ "<Super>space" ];
-    "desktop/ibus/panel/emoji".has-partial-match = true;
-    "org/freedesktop/ibus/engine/typing-booster" = {
-      addspaceoncommit = true;
-      aichatenable = false;
-      autocapitalize = true;
-      autoselectcandidate = 2;
-      dictionary = "en_US";
-      disableinterminals = true;
-      ibuskeymap = "us";
-      inlinecompletion = 1;
-      inputmethod = "NoIME";
-      mincharcomplete = 2;
-      showfinalform = true;
-      tabenable = true;
-      wordpredictions = true;
-    };
-  };
-
   # ---------- Other tools ----------
   # vifm: only the scripts are linked, so vifm can still write vifminfo.json
   programs.vifm = {

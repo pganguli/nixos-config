@@ -26,8 +26,7 @@
   # is the mail client here.
   programs.kde-pim.enable = false;
 
-  # Turn off the DrKonqi crash handler and its notifications (the IBus Wayland
-  # panel crashes often, and KWin restarts it). DrKonqi is a required Plasma
+  # Turn off the DrKonqi crash handler and its notifications. DrKonqi is a required Plasma
   # package, so mask its units instead. systemd-coredump still records crashes
   # ("coredumpctl list").
   systemd.units."drkonqi-coredump-processor@.service".enable = lib.mkForce false;
